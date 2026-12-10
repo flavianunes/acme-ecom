@@ -3,6 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 
+import { consumeFocusIntent } from "./focus-intent";
 import { MAIN_CONTENT_ID } from "./skip-link";
 
 /**
@@ -11,6 +12,7 @@ import { MAIN_CONTENT_ID } from "./skip-link";
  * activated. When the route or the query changes (filter, sort, search, page),
  * focus moves to the page `h1` (or to `main`), which is then read from the top.
  * The document title is already announced by the Next.js route announcer.
+ * A control can override this with a focus intent (see focus-intent.ts).
  */
 export function RouteFocus() {
   const pathname = usePathname();
@@ -21,6 +23,12 @@ export function RouteFocus() {
   useEffect(() => {
     if (previousLocation.current === location) return;
     previousLocation.current = location;
+
+    const intent = consumeFocusIntent();
+    if (intent) {
+      if (intent.selector) document.querySelector<HTMLElement>(intent.selector)?.focus();
+      return;
+    }
 
     const main = document.getElementById(MAIN_CONTENT_ID);
     const heading = main?.querySelector<HTMLElement>("h1");

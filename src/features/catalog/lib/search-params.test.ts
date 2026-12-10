@@ -118,13 +118,14 @@ describe("toURLSearchParams", () => {
 });
 
 describe("sortOptionsFor", () => {
-  it("offers relevance only when searching", () => {
+  it("offers relevance only when searching, first", () => {
     expect(sortOptionsFor("").map((option) => option.value)).toEqual([
       "mais-recentes",
       "menor-preco",
       "maior-preco",
       "melhor-avaliados",
     ]);
-    expect(sortOptionsFor("shirt").map((option) => option.value)).toContain("relevancia");
+    expect(sortOptionsFor("shirt")[0]?.value).toBe("relevancia");
+    expect(sortOptionsFor("shirt")).toHaveLength(5);
   });
 });
