@@ -25,7 +25,7 @@ export function DevDataToggle({ current }: { current: DevDataset | null }) {
           key={state.label}
           href={state.value ? `/?data=${state.value}` : "/"}
           aria-current={current === state.value ? "true" : undefined}
-          className="rounded-full px-3 py-1.5 text-neutral-600 aria-[current=true]:bg-white aria-[current=true]:text-neutral-900 aria-[current=true]:shadow-sm"
+          className="rounded-full px-3 py-1.5 whitespace-nowrap text-neutral-600 aria-[current=true]:bg-white aria-[current=true]:text-neutral-900 aria-[current=true]:shadow-sm"
         >
           {state.label}
         </Link>

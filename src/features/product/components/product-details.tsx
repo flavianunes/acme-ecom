@@ -35,7 +35,7 @@ export function ProductDetails({
               className="size-4 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45"
             />
           </summary>
-          <p className="pb-5 text-sm text-muted-foreground">{item.body}</p>
+          <p className="pb-5 text-sm wrap-anywhere text-muted-foreground">{item.body}</p>
         </details>
       ))}
     </div>

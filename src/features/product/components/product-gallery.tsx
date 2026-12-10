@@ -26,6 +26,7 @@ export function ProductGallery({ title, images }: { title: string; images: strin
   const trackRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const stripRef = useRef<HTMLDivElement>(null);
   /** Photo a programmatic scroll is heading to; `null` when the user drives. */
   const targetRef = useRef<number | null>(null);
 
@@ -61,6 +62,18 @@ export function ProductGallery({ title, images }: { title: string; images: strin
       track.removeEventListener("wheel", handBack);
     };
   }, [count]);
+
+  // A swipe to a photo whose thumbnail is scrolled away brings it into view
+  // (horizontally only: the page itself never moves).
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumb = thumbRefs.current[active];
+    if (!strip || !thumb) return;
+    const start = thumb.offsetLeft;
+    const end = start + thumb.offsetWidth;
+    if (start >= strip.scrollLeft && end <= strip.scrollLeft + strip.clientWidth) return;
+    strip.scrollTo?.({ left: start - strip.clientWidth / 2 + thumb.offsetWidth / 2 });
+  }, [active]);
 
   function goTo(index: number, { animate }: { animate: boolean }) {
     // The track is `relative`, so `offsetLeft` is measured from its start.
@@ -117,7 +130,12 @@ export function ProductGallery({ title, images }: { title: string; images: strin
 
       {count > 1 ? (
         <>
-          <div className="grid grid-cols-4 gap-3">
+          {/* Four thumbnails fill the row; with more, the row scrolls and the
+              half-visible fifth one shows there is more. */}
+          <div
+            ref={stripRef}
+            className="relative -m-1 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden"
+          >
             {images.map((src, index) => (
               <button
                 key={`${index}-${src}`}
@@ -131,7 +149,8 @@ export function ProductGallery({ title, images }: { title: string; images: strin
                 onClick={() => goTo(index, { animate: true })}
                 onKeyDown={(event) => onThumbKeyDown(event, index)}
                 className={cn(
-                  "relative aspect-square overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100",
+                  "relative aspect-square shrink-0 snap-start overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100",
+                  count > 4 ? "w-[calc((100%-3rem)/4.5)]" : "w-[calc((100%-2.25rem)/4)]",
                   index === active
                     ? "ring-2 ring-foreground"
                     : "opacity-70 pointer-fine:hover:opacity-100",
