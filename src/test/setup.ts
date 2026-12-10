@@ -7,6 +7,10 @@ import { server } from "./msw/server";
 
 expect.extend(axeMatchers);
 
+// jsdom não implementa canvas; o axe tenta usá-lo em checagens visuais
+// (desligadas em src/test/axe.ts) e enche o log de avisos.
+HTMLCanvasElement.prototype.getContext = () => null;
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
 });
