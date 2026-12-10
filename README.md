@@ -48,11 +48,18 @@ Organização por feature em `src/features/{catalog,product,bag}`, cada uma com 
 
 ## Decisões e trade-offs
 
-<!-- TODO: estratégia de renderização e de dados por página. -->
-
 - **A URL é a fonte de verdade** de filtros, ordenação, busca e página: todo estado da vitrine é compartilhável e sobrevive a um recarregamento.
 - **Dados no servidor com cache**: React Server Components buscam na DummyJSON com `'use cache'` + `cacheLife`/`cacheTag`; não há biblioteca de cache no cliente.
 - **Moeda**: os preços da API estão em dólar e são exibidos como vêm (`US$ 9,99`), sem conversão.
+
+### Vitrine
+
+- **Renderização**: a página lê `searchParams`, então é renderizada por requisição dentro de `<Suspense>`, mas os produtos vêm do catálogo cacheado (`'use cache'`, revalidado a cada hora): nenhuma chamada à API por visita. O skeleton faz parte do shell estático, junto com header e footer.
+- **Dados em memória**: a DummyJSON não filtra por várias categorias nem combina busca com categoria. Com 49 produtos de moda, uma chamada cacheada traz tudo e `queryCatalog` (função pura) filtra, busca, ordena e pagina. Em produção isso seria trabalho de um serviço de busca ou BFF; a interface `listProducts(query) → CatalogPage` isola essa troca da UI.
+- **"Novidades"**: sem categoria, a vitrine ordena por `meta.createdAt` (datas reais e estáveis da API). Com busca, a ordem padrão passa a ser relevância (título pesa mais que marca e tags, sem diferenciar acento ou caixa).
+- **"Ver mais" em vez de páginas numeradas, com a URL como fonte de verdade**: `?pagina=n` é cumulativo e o botão é um link real, então funciona sem JS, pode ser compartilhado e sobrevive ao recarregar. Com JS, a posição de rolagem é mantida, o foco vai para o primeiro produto novo e "Mostrando 41 de 49 produtos" é anunciado. Os lotes são de 21 + 20 para as linhas fecharem com o produto em destaque.
+- **Ordenação num `<select>` nativo**: funciona sem JS (com o botão "Aplicar" do `<noscript>`) e usa o seletor do sistema no celular. Com JS, a troca navega numa transição (resultados com `aria-busy`) e o foco fica no select.
+- **Movimento**: a entrada escalonada (200ms, ease-out, 30ms entre itens, no máximo 8) só roda depois de navegações no cliente. Nunca roda na primeira pintura, para não atrasar o LCP, e é desligada por `prefers-reduced-motion`.
 
 ### Por que não usei TanStack Query
 
