@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatPrice, formatRating, ratingLabel } from "./format";
+import { formatDate, formatPrice, formatRating, ratingLabel } from "./format";
 
 // Intl puts a non-breaking space between the symbol and the amount.
 const normalize = (value: string) => value.replace(/\s/g, " ");
@@ -23,5 +23,12 @@ describe("formatRating", () => {
 
   it("builds the accessible label", () => {
     expect(ratingLabel(4.5)).toBe("Avaliação 4,5 de 5");
+  });
+});
+
+describe("formatDate", () => {
+  it("writes the date in full, in Portuguese, in UTC", () => {
+    expect(formatDate("2025-04-30T09:41:02.053Z")).toBe("30 de abril de 2025");
+    expect(formatDate("2025-12-31T23:59:59.000Z")).toBe("31 de dezembro de 2025");
   });
 });
