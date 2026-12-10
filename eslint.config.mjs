@@ -4,6 +4,21 @@ import nextTs from "eslint-config-next/typescript";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import prettier from "eslint-config-prettier/flat";
 
+const noDefaultCursor = {
+  selector:
+    "JSXAttribute[name.name='className'] Literal[value=/\\bcursor-(default|auto)\\b/]",
+  message: "Clickable controls keep the pointer cursor (DESIGN.md › Interaction).",
+};
+
+const accented = "/[À-ÿ]/";
+const englishTestTitles = [
+  `CallExpression[callee.name=/^(it|describe|test)$/][arguments.0.value=${accented}]`,
+  `CallExpression[callee.callee.property.name='each'][arguments.0.value=${accented}]`,
+].map((selector) => ({
+  selector,
+  message: "Test names are written in English; only UI text is pt-BR (AGENTS.md).",
+}));
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -30,6 +45,23 @@ const eslintConfig = defineConfig([
     files: ["src/components/ui/**"],
     rules: {
       "jsx-a11y/anchor-has-content": "off",
+    },
+  },
+  {
+    // DESIGN.md › Interaction: clickable controls keep the pointer cursor.
+    files: ["src/**/*.tsx"],
+    ignores: ["src/components/ui/**"],
+    rules: {
+      "no-restricted-syntax": ["error", noDefaultCursor],
+    },
+  },
+  {
+    // AGENTS.md › file language: test names are in English. Catches accented
+    // (Portuguese) titles; unaccented ones still depend on review. Repeats the
+    // cursor selector because a later block replaces the rule's options.
+    files: ["**/*.test.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": ["error", noDefaultCursor, ...englishTestTitles],
     },
   },
   prettier,
