@@ -9,7 +9,10 @@ expect.extend(axeMatchers);
 
 // jsdom does not implement canvas; axe tries to use it for visual checks
 // (disabled in src/test/axe.ts) and floods the log with warnings.
-HTMLCanvasElement.prototype.getContext = () => null;
+// Guarded because some suites (API/HTTP) run in the node environment.
+if (typeof HTMLCanvasElement !== "undefined") {
+  HTMLCanvasElement.prototype.getContext = () => null;
+}
 
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
@@ -18,7 +21,7 @@ beforeAll(() => {
 afterEach(() => {
   cleanup();
   server.resetHandlers();
-  window.localStorage.clear();
+  if (typeof window !== "undefined") window.localStorage.clear();
 });
 
 afterAll(() => {
