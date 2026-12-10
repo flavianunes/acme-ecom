@@ -41,10 +41,10 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# planos locais (fora do repositório)
+# local plans (kept out of the repository)
 /plans/
 
-# testes e2e
+# e2e tests
 /test-results
 /playwright-report
 /blob-report

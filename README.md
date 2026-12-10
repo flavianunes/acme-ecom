@@ -6,14 +6,16 @@ E-commerce de moda com o fluxo **Vitrine → Página de produto → Sacola**, fe
 
 ## Como rodar
 
-Pré-requisitos: Node na versão de [`.nvmrc`](.nvmrc) e pnpm (versão fixada em `packageManager`).
+Pré-requisitos: Node na versão de [`.nvmrc`](.nvmrc) e pnpm na versão fixada em `packageManager` do `package.json`.
 
 ```bash
-nvm use
-corepack enable
+nvm install   # usa a versão do .nvmrc
+npm install -g pnpm@12.28.0
 pnpm install
 pnpm dev
 ```
+
+> O Node 25+ não traz mais o Corepack, por isso o pnpm é instalado com `npm install -g`.
 
 A aplicação sobe em <http://localhost:3000>.
 

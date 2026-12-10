@@ -1,4 +1,4 @@
 import type { AnyHandler } from "msw";
 
-/** Handlers padrão da DummyJSON usados por todos os testes. */
+/** Default DummyJSON handlers shared by every test. */
 export const handlers: AnyHandler[] = [];
