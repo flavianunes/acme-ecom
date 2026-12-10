@@ -61,6 +61,13 @@ Organização por feature em `src/features/{catalog,product,bag}`, cada uma com 
 - **Ordenação num `<select>` nativo**: funciona sem JS (com o botão "Aplicar" do `<noscript>`) e usa o seletor do sistema no celular. Com JS, a troca navega numa transição (resultados com `aria-busy`) e o foco fica no select.
 - **Movimento**: a entrada escalonada (200ms, ease-out, 30ms entre itens, no máximo 8) só roda depois de navegações no cliente. Nunca roda na primeira pintura, para não atrasar o LCP, e é desligada por `prefers-reduced-motion`.
 
+### Sacola
+
+- **Regras em funções puras** (`features/bag/model/bag.ts`): `addItem` junta linhas do mesmo produto, nunca passa do estoque e diz por que não adicionou (esgotado ou limite); `countItems` soma as unidades. São testadas sem React.
+- **Zustand + `persist`** no `localStorage` (chave `acme-bag`, `version` para migrações futuras). O que vem do `localStorage` é tratado como não confiável: cada linha passa pelo schema Zod e o que for inválido é descartado. Mudanças feitas em outra aba aparecem no contador.
+- **Contador só depois da hidratação**: o servidor não enxerga o `localStorage`, então o selo do header aparece depois de hidratar (`useSyncExternalStore`), sem mismatch.
+- **Adicionar rápido** no card: o "+" vira um check por um instante e um toast confirma. O toast é anunciado pela região `aria-live` do Sonner. Produtos esgotados têm o botão desabilitado. O link "Ver sacola" no toast entra junto com a página `/sacola` (etapa 3).
+
 ### Por que não usei TanStack Query
 
 Nenhum dado desta loja precisa ser buscado ou cacheado no navegador, então uma biblioteca de cache no cliente seria uma segunda camada duplicando a do servidor:
