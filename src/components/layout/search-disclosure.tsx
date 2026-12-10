@@ -41,7 +41,9 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
       // `@starting-style` does not fire for <details> content (it is hidden
       // with content-visibility, not display:none), so the entrance runs on
       // WAAPI. Reduced motion keeps only the fade.
-      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
       panelRef.current?.animate?.(
         reduceMotion
           ? [{ opacity: 0 }, { opacity: 1 }]
@@ -85,7 +87,7 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
       >
         <SearchIcon aria-hidden="true" className="size-5 group-open:hidden" />
         <XIcon aria-hidden="true" className="hidden size-5 group-open:block" />
-        <span className="sr-only sm:not-sr-only">
+        <span className="sr-only md:not-sr-only">
           <span className="group-open:hidden">Buscar</span>
           <span className="hidden group-open:inline">Fechar busca</span>
         </span>

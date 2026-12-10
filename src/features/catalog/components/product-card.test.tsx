@@ -41,6 +41,23 @@ describe("ProductCard", () => {
     expect(screen.queryByText("15% off")).not.toBeInTheDocument();
   });
 
+  it("says a product has no ratings instead of showing ★ 0,0", () => {
+    render(<ProductCard product={makeProduct({ rating: 0 })} />);
+
+    expect(screen.getByText("Sem avaliações")).toBeInTheDocument();
+    expect(screen.queryByText(/0,0/)).not.toBeInTheDocument();
+  });
+
+  it("clamps small-card titles at two lines and keeps the full name in a tooltip", () => {
+    const title =
+      "Women's Water-Resistant Stainless Steel Chronograph Watch with Leather Strap";
+    render(<ProductCard product={makeProduct({ title })} />);
+
+    const heading = screen.getByRole("heading", { level: 2, name: title });
+    expect(heading).toHaveClass("line-clamp-2");
+    expect(heading).toHaveAttribute("title", title);
+  });
+
   it("uses a larger title for the lead tile", () => {
     render(<ProductCard product={shirt} lead />);
 

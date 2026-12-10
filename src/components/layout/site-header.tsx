@@ -12,7 +12,7 @@ import { SearchDisclosure, SearchDisclosureFromUrl } from "./search-disclosure";
 export function SiteHeaderView({ categories }: { categories: Category[] }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 pt-3 pb-1">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center px-4 pt-3 pb-1">
         <div>
           {/* useSearchParams needs a Suspense boundary to keep the shell static. */}
           <Suspense fallback={<SearchDisclosure />}>
