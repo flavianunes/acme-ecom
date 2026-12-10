@@ -74,6 +74,8 @@ Organização por feature em `src/features/{catalog,product,bag}`, cada uma com 
 - **SSG dos 49 produtos + revalidação**: `generateStaticParams` gera as URLs canônicas a partir do catálogo cacheado e `getProduct(id)` usa `'use cache'` (revalidado a cada hora). Quem chega por uma URL canônica recebe HTML pronto, sem chamada à API.
 - **Status HTTP das URLs fora da lista**: a URL é lida dentro de `<Suspense>`, então um endereço fora da lista recebe o skeleton na hora e o produto chega por streaming. O custo, com Cache Components, é que o redirect e o "não encontrado" dessas URLs saem com status 200 (com meta refresh ou `noindex`), e não 308 ou 404: o status já foi enviado quando a página decide. Os buscadores só conhecem as URLs canônicas (link canônico + JSON-LD), e um 308 de verdade exigiria consultar a API no `proxy` a cada requisição.
 - **Galeria**: as fotos ficam num trilho com `scroll-snap`, então o swipe no celular é nativo. As miniaturas são botões com `aria-current`, as setas (e Home/End) trocam de foto e "Foto 2 de 4" é anunciado. Só a primeira foto tem `preload` (LCP).
+- **Movimento da PDP**: clicar numa miniatura desliza o trilho até a foto em 250ms, na curva `--ease-in-out` do projeto, para mostrar para que lado ela foi. A rolagem suave nativa foi descartada: o navegador escolhe a curva e leva de 450ms (uma foto) a 780ms (três fotos). Pelo teclado (setas, Home/End) e com `prefers-reduced-motion`, a troca é instantânea. Durante o deslize, as fotos do meio não viram a "atual", então o leitor de tela anuncia só a foto de destino. A página não tem animação de entrada: o cliente abre muitas PDPs por sessão e lê preço e botão na hora, e um fade na primeira foto atrasaria o LCP.
+- **Pior caso de dados**: em desenvolvimento, `?data=worst|empty|one` na PDP troca o produto por conjuntos de estresse (nome de 120 caracteres com marcação, preço de seis dígitos, 99% de desconto, 6 fotos com uma quebrada, 50 avaliações, produto sem nada opcional e esgotado, uma unidade de cada coisa), com seletor. Os conjuntos também rodam como teste de regressão. As avaliações mostram as 5 primeiras e um botão "Mostrar todas"; com mais de 4 fotos, as miniaturas rolam numa fileira.
 - **Adicionar à sacola**: a lógica de toast saiu do botão do card para o hook `useAddToBag`, usado pelo "+" do card e pelo botão grande da PDP. Esgotado, o botão fica desabilitado e diz "Esgotado".
 - **Dados**: `minimumOrderQuantity` (18 no produto 83) é ignorado, porque a loja é varejo e o mínimo é 1 unidade. O e-mail dos avaliadores não entra no schema e nunca chega à página nem ao JSON-LD.
 - **SEO**: title com o nome do produto, description com nome, preço e descrição em até 160 caracteres, JSON-LD de `Product` (oferta em USD, disponibilidade, nota e reviews) e de `BreadcrumbList`, a mesma trilha visível na página. O JSON-LD escapa `<` para que um texto da API não feche o `<script>`.
@@ -128,8 +130,42 @@ Overlays (widgets que prometem "tornar o site acessível" com um script) não fo
 
 ## Com mais tempo / próximos passos
 
+### Acessibilidade
+
 - Avaliar o **VLibras** (tradução para Libras) carregado sob demanda, como complemento e nunca como substituto da acessibilidade no código.
 - Avaliar **recursos de conforto** (tamanho de fonte, alto contraste) respeitando as preferências do sistema.
+
+### SEO para agentes de IA
+
+Assistentes e agentes de compra leem a loja de um jeito diferente de um buscador tradicional: querem fatos estruturados (preço, estoque, avaliações) e texto que dê para citar.
+
+- **Dados estruturados mais completos**: além de `Product` e `BreadcrumbList`, publicar `Organization` e `WebSite` com `SearchAction`, e manter preço, moeda e disponibilidade do JSON-LD sempre iguais ao que a página mostra.
+- **`llms.txt`** com o mapa da loja (categorias, como ler uma PDP, políticas de entrega e troca) e versões em Markdown das PDPs, mais fáceis de consumir que HTML.
+- **`robots.txt` com política explícita por crawler de IA** (permitir ou bloquear GPTBot, ClaudeBot, PerplexityBot, Google-Extended etc.), decidida com o time de negócio.
+- **Feed de produtos** (formato Google Merchant) gerado do catálogo cacheado, que serve tanto para Shopping quanto para assistentes que consultam feeds.
+- **Protocolos de comércio por agentes**: avaliar expor catálogo, preço e estoque para agentes (por exemplo, um servidor MCP de leitura), sem abrir checkout antes de ter autenticação e antifraude.
+- Medir o resultado: tráfego vindo de assistentes (referrer e user-agent) e se as respostas citam a loja com preço correto.
+
+### Analytics (GA4)
+
+- **Eventos de e-commerce recomendados**: `view_item_list` e `select_item` na vitrine, `view_item` na PDP, `add_to_cart`, `remove_from_cart` e `view_cart` na sacola, com `currency: "USD"` e `items[]` no formato do GA4.
+- **Uma função `track()` tipada** como única porta de saída: os componentes não conhecem o GA, a troca de ferramenta não mexe na UI, e os testes verificam os eventos sem rede.
+- **Consentimento (LGPD)**: banner com recusa tão fácil quanto aceitar e Consent Mode v2. Nada é enviado antes da escolha, e nenhum dado pessoal vai nos eventos.
+- **Sem custo de performance**: script carregado depois da interação ou via `next/script` com `lazyOnload`, medindo o impacto no INP antes e depois.
+
+### Monitoramento
+
+- **Web Vitals de usuários reais** (`useReportWebVitals` enviando para o analytics, ou Vercel Speed Insights), segmentados por página e dispositivo, com metas para LCP, INP e CLS.
+- **Erros de cliente e servidor** com Sentry (ou equivalente), com source maps e ligados aos `error.tsx`, separando os `ApiError` por `kind` (`http`, `network`, `contract`). Um erro de contrato indica que a API mudou e deve gerar alerta.
+- **Saúde da API externa**: taxa de erro e latência da DummyJSON, para saber quando o cache está segurando a loja e quando ela está caindo.
+- **Checks sintéticos**: os testes Playwright do fluxo Vitrine → PDP → Sacola rodando em produção a cada poucos minutos, com alerta.
+
+### Testes A/B
+
+- **Variante decidida no servidor** (feature flags com Vercel Flags SDK, GrowthBook ou Statsig), para não haver flicker nem layout shift. A variante entra na chave do cache, para que o cache de dados e o HTML pré-renderizado continuem funcionando.
+- **Hipóteses candidatas**: adicionar rápido no card vs. só na PDP, "Novidades" vs. "Mais bem avaliados" como ordem padrão, galeria com miniaturas vs. fotos empilhadas.
+- **Métricas**: taxa de adição à sacola e cliques na vitrine (dos eventos do GA4), com uma métrica de proteção (LCP, taxa de erro) para não ganhar conversão às custas de performance.
+- **Cuidados de SEO**: mesma URL canônica e mesmo conteúdo essencial para todas as variantes, sem servir algo diferente para robôs.
 
 ## Uso de IA
 

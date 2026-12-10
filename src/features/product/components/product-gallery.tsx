@@ -3,9 +3,13 @@
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 
 import { ProductImage } from "@/features/catalog/components/product-image";
+import { animateScrollLeft, easingFromToken } from "@/lib/animate-scroll";
 import { cn } from "@/lib/utils";
 
 const MAIN_SIZES = "(min-width: 1280px) 680px, (min-width: 768px) 50vw, 100vw";
+
+/** Movement on screen: 250ms on the `--ease-in-out` token, whatever the distance. */
+const SLIDE_MS = 250;
 
 /**
  * Main photo + thumbnails. The photos sit in a horizontal `scroll-snap` track,
@@ -13,6 +17,13 @@ const MAIN_SIZES = "(min-width: 1280px) 680px, (min-width: 768px) 50vw, 100vw";
  * and the active photo follows whatever is actually on screen. Arrow keys
  * (and Home/End) move between thumbnails. The current photo is announced as
  * "Foto 2 de 4". With a single photo there are no thumbnails.
+ *
+ * Motion: a thumbnail click slides the track to the photo in 250ms on the
+ * `--ease-in-out` token (spatial: you see which way it went; native smooth
+ * scroll takes 450–800ms on its own curve). Keyboard changes jump instantly, as does everything
+ * under `prefers-reduced-motion`. While a slide is in flight, the photos it
+ * passes over do not take over the current state (no flicker, no extra
+ * announcements); touching or scrolling the track hands control back.
  */
 export function ProductGallery({ title, images }: { title: string; images: string[] }) {
   const count = images.length;
@@ -20,6 +31,11 @@ export function ProductGallery({ title, images }: { title: string; images: strin
   const trackRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const stripRef = useRef<HTMLDivElement>(null);
+  /** Photo a programmatic scroll is heading to; `null` when the user drives. */
+  const targetRef = useRef<number | null>(null);
+  /** Stops the slide in flight, if any. */
+  const cancelSlideRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -30,23 +46,65 @@ export function ProductGallery({ title, images }: { title: string; images: strin
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const index = slideRefs.current.indexOf(entry.target as HTMLDivElement);
-          if (index >= 0) setActive(index);
+          if (index < 0) continue;
+          if (targetRef.current !== null) {
+            if (index !== targetRef.current) continue;
+            targetRef.current = null;
+          }
+          setActive(index);
         }
       },
       { root: track, threshold: 0.6 },
     );
     for (const slide of slideRefs.current) if (slide) observer.observe(slide);
-    return () => observer.disconnect();
+
+    const handBack = () => {
+      cancelSlideRef.current?.();
+      cancelSlideRef.current = null;
+      targetRef.current = null;
+    };
+    track.addEventListener("pointerdown", handBack);
+    track.addEventListener("wheel", handBack, { passive: true });
+    return () => {
+      handBack();
+      observer.disconnect();
+      track.removeEventListener("pointerdown", handBack);
+      track.removeEventListener("wheel", handBack);
+    };
   }, [count]);
 
-  function goTo(index: number) {
+  // A swipe to a photo whose thumbnail is scrolled away brings it into view
+  // (horizontally only: the page itself never moves).
+  useEffect(() => {
+    const strip = stripRef.current;
+    const thumb = thumbRefs.current[active];
+    if (!strip || !thumb) return;
+    const start = thumb.offsetLeft;
+    const end = start + thumb.offsetWidth;
+    if (start >= strip.scrollLeft && end <= strip.scrollLeft + strip.clientWidth) return;
+    strip.scrollTo?.({ left: start - strip.clientWidth / 2 + thumb.offsetWidth / 2 });
+  }, [active]);
+
+  function goTo(index: number, { animate }: { animate: boolean }) {
     // The track is `relative`, so `offsetLeft` is measured from its start.
     const track = trackRef.current;
     const slide = slideRefs.current[index];
     setActive(index);
     if (!track || !slide) return;
+    cancelSlideRef.current?.();
+    cancelSlideRef.current = null;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    track.scrollTo?.({ left: slide.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+    const easing = animate && !reduce ? easingFromToken("--ease-in-out") : null;
+    if (!easing) {
+      targetRef.current = null;
+      track.scrollTo?.({ left: slide.offsetLeft, behavior: "instant" });
+      return;
+    }
+    targetRef.current = index !== active ? index : null;
+    cancelSlideRef.current = animateScrollLeft(track, slide.offsetLeft, {
+      duration: SLIDE_MS,
+      easing,
+    });
   }
 
   function onThumbKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -59,7 +117,7 @@ export function ProductGallery({ title, images }: { title: string; images: strin
     if (target === undefined) return;
     event.preventDefault();
     thumbRefs.current[target]?.focus();
-    goTo(target);
+    goTo(target, { animate: false });
   }
 
   return (
@@ -92,7 +150,12 @@ export function ProductGallery({ title, images }: { title: string; images: strin
 
       {count > 1 ? (
         <>
-          <div className="grid grid-cols-4 gap-3">
+          {/* Four thumbnails fill the row; with more, the row scrolls and the
+              half-visible fifth one shows there is more. */}
+          <div
+            ref={stripRef}
+            className="relative -m-1 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden"
+          >
             {images.map((src, index) => (
               <button
                 key={`${index}-${src}`}
@@ -103,10 +166,11 @@ export function ProductGallery({ title, images }: { title: string; images: strin
                 aria-label={`Foto ${index + 1} de ${count}`}
                 aria-current={index === active ? "true" : undefined}
                 tabIndex={index === active ? 0 : -1}
-                onClick={() => goTo(index)}
+                onClick={() => goTo(index, { animate: true })}
                 onKeyDown={(event) => onThumbKeyDown(event, index)}
                 className={cn(
-                  "relative aspect-square overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity] duration-150 ease-out",
+                  "relative aspect-square shrink-0 snap-start overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity,scale] duration-150 [transition-timing-function:ease,ease,var(--ease-out)] active:scale-[0.97] motion-reduce:active:scale-100",
+                  count > 4 ? "w-[calc((100%-3rem)/4.5)]" : "w-[calc((100%-2.25rem)/4)]",
                   index === active
                     ? "ring-2 ring-foreground"
                     : "opacity-70 pointer-fine:hover:opacity-100",

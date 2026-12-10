@@ -9,6 +9,11 @@ import {
 import { getProduct } from "@/features/product/api/product-api";
 import { ProductSkeleton } from "@/features/product/components/product-skeleton";
 import { ProductView } from "@/features/product/components/product-view";
+import { DevProductDataToggle } from "@/features/product/dev/data-toggle";
+import {
+  DEV_PRODUCT_DATASETS,
+  isDevProductDataset,
+} from "@/features/product/dev/fixtures";
 import { getProductBreadcrumb } from "@/features/product/lib/product-breadcrumb";
 import { buildProductMetadata } from "@/features/product/lib/product-metadata";
 import {
@@ -48,7 +53,7 @@ export async function generateMetadata({
   };
 }
 
-async function ProductPage({ params }: Pick<PageProps<"/produto/[slug]">, "params">) {
+async function ProductPage({ params, searchParams }: PageProps<"/produto/[slug]">) {
   const { slug } = await params;
   const product = await findProduct(slug);
 
@@ -60,23 +65,31 @@ async function ProductPage({ params }: Pick<PageProps<"/produto/[slug]">, "param
     getFashionCatalog(),
     getFashionCategories(),
   ]);
+
+  // Development only: `?data=worst|empty|one` swaps the product for a
+  // stress-test dataset (see features/product/dev). The check is a build-time
+  // constant, so production never reads `searchParams` and stays static.
+  const devData =
+    process.env.NODE_ENV === "development" ? (await searchParams).data : undefined;
+  const dataset = isDevProductDataset(devData) ? devData : null;
+  const fixture = dataset ? DEV_PRODUCT_DATASETS[dataset]() : null;
+
+  const shown = fixture?.product ?? product;
   const categoryName =
+    fixture?.categoryName ??
     categories.find((category) => category.slug === product.category)?.name ??
     product.category;
-  const breadcrumb = getProductBreadcrumb(product, categoryName);
+  const breadcrumb = getProductBreadcrumb(shown, categoryName);
+  const related = fixture?.related ?? getRelatedProducts(catalog, product);
 
   return (
     <>
-      <ProductView
-        product={product}
-        breadcrumb={breadcrumb}
-        related={getRelatedProducts(catalog, product)}
-      />
+      <ProductView product={shown} breadcrumb={breadcrumb} related={related} />
       <script
         type="application/ld+json"
         // Escaped by serializeJsonLd: API text cannot close the tag.
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(buildProductJsonLd(product, { categoryName })),
+          __html: serializeJsonLd(buildProductJsonLd(shown, { categoryName })),
         }}
       />
       <script
@@ -85,6 +98,9 @@ async function ProductPage({ params }: Pick<PageProps<"/produto/[slug]">, "param
           __html: serializeJsonLd(buildBreadcrumbJsonLd(breadcrumb)),
         }}
       />
+      {process.env.NODE_ENV === "development" ? (
+        <DevProductDataToggle path={buildProductPath(product)} current={dataset} />
+      ) : null}
     </>
   );
 }
@@ -95,10 +111,10 @@ async function ProductPage({ params }: Pick<PageProps<"/produto/[slug]">, "param
  * skeleton right away and the product streams in. Lookup is by id; any other
  * slug or sku redirects to the canonical URL.
  */
-export default function Page({ params }: PageProps<"/produto/[slug]">) {
+export default function Page({ params, searchParams }: PageProps<"/produto/[slug]">) {
   return (
     <Suspense fallback={<ProductSkeleton />}>
-      <ProductPage params={params} />
+      <ProductPage params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

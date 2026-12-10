@@ -117,7 +117,7 @@ export function ProductView({ product, breadcrumb, related }: ProductViewProps) 
             </div>
 
             {product.description ? (
-              <p className="leading-relaxed text-muted-foreground">
+              <p className="leading-relaxed wrap-anywhere text-muted-foreground">
                 {product.description}
               </p>
             ) : null}

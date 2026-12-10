@@ -1,10 +1,16 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { axe } from "@/test/axe";
 
 import { ProductGallery } from "./product-gallery";
+
+const animateScrollLeft = vi.hoisted(() => vi.fn(() => () => {}));
+vi.mock("@/lib/animate-scroll", () => ({
+  animateScrollLeft,
+  easingFromToken: () => (progress: number) => progress,
+}));
 
 const title = "Blue & Black Check Shirt";
 const images = [1, 2, 3, 4].map(
@@ -70,6 +76,64 @@ describe("ProductGallery", () => {
     await user.tab();
     await user.tab();
     expect(screen.getByRole("button", { name: "Depois" })).toHaveFocus();
+  });
+
+  describe("motion", () => {
+    const scrollTo = vi.fn();
+    const original = Element.prototype.scrollTo;
+    const originalMatchMedia = window.matchMedia;
+
+    afterEach(() => {
+      Element.prototype.scrollTo = original;
+      window.matchMedia = originalMatchMedia;
+      scrollTo.mockReset();
+      animateScrollLeft.mockClear();
+    });
+
+    function setup(reducedMotion = false) {
+      Element.prototype.scrollTo = scrollTo;
+      window.matchMedia = vi.fn().mockReturnValue({ matches: reducedMotion });
+      return userEvent.setup();
+    }
+
+    it("slides to the photo in 250ms on a thumbnail click", async () => {
+      const user = setup();
+      render(<ProductGallery title={title} images={images} />);
+
+      await user.click(thumb(3));
+
+      expect(animateScrollLeft).toHaveBeenCalledWith(
+        screen.getByRole("region", { name: "Fotos do produto" }),
+        expect.any(Number),
+        expect.objectContaining({ duration: 250 }),
+      );
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it("jumps instantly when the change comes from the keyboard", async () => {
+      const user = setup();
+      render(<ProductGallery title={title} images={images} />);
+
+      await user.tab();
+      await user.keyboard("{ArrowRight}");
+
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ behavior: "instant" }),
+      );
+      expect(animateScrollLeft).not.toHaveBeenCalled();
+    });
+
+    it("jumps instantly with reduced motion", async () => {
+      const user = setup(true);
+      render(<ProductGallery title={title} images={images} />);
+
+      await user.click(thumb(2));
+
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ behavior: "instant" }),
+      );
+      expect(animateScrollLeft).not.toHaveBeenCalled();
+    });
   });
 
   it("hides the thumbnails and the counter with a single photo", () => {
