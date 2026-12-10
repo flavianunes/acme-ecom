@@ -151,3 +151,12 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+/*
+ * Programmatic focus targets (`tabindex="-1"`: the main landmark after the
+ * skip link, the page h1 after a navigation) are not controls, so they get no
+ * focus ring. Screen readers still announce them from the new position.
+ */
+[tabindex="-1"]:focus {
+  outline: none;
+}
