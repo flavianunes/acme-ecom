@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("SiteHeader", () => {
-  it("expõe o landmark banner, o link da home, a busca e a sacola", () => {
+  it("exposes the banner landmark, home link, search and bag link", () => {
     render(<SiteHeader />);
 
     expect(screen.getByRole("banner")).toBeInTheDocument();
@@ -28,7 +28,7 @@ describe("SiteHeader", () => {
     );
   });
 
-  it("preenche o campo de busca com a query atual", () => {
+  it("prefills the search field with the current query", () => {
     render(<SiteHeader />);
 
     const field = screen.getByRole("searchbox", { name: "Buscar produtos" });
@@ -36,7 +36,7 @@ describe("SiteHeader", () => {
     expect(field).toHaveAttribute("name", "q");
   });
 
-  it("não tem violações de acessibilidade detectáveis", async () => {
+  it("has no detectable accessibility violations", async () => {
     const { container } = render(<SiteHeader />);
 
     expect(await axe(container)).toHaveNoViolations();

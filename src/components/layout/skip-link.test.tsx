@@ -5,12 +5,12 @@ import { describe, expect, it } from "vitest";
 import { MAIN_CONTENT_ID, SkipLink } from "./skip-link";
 
 describe("SkipLink", () => {
-  it("é a primeira parada do Tab e aponta para o conteúdo principal", async () => {
+  it("is the first tab stop and targets the main content", async () => {
     const user = userEvent.setup();
     render(
       <>
         <SkipLink />
-        <button type="button">Outro controle</button>
+        <button type="button">Another control</button>
       </>,
     );
 

@@ -17,7 +17,7 @@ describe("bagLinkLabel", () => {
 });
 
 describe("BagLink", () => {
-  it("não mostra contador antes da hidratação", () => {
+  it("shows no count before hydration", () => {
     render(<BagLink />);
 
     expect(screen.getByRole("link", { name: "Sacola" })).toHaveAttribute(
@@ -27,7 +27,7 @@ describe("BagLink", () => {
     expect(screen.queryByText(/^\d+$/)).not.toBeInTheDocument();
   });
 
-  it("anuncia a quantidade no nome acessível e mostra o selo visual", async () => {
+  it("announces the count in the accessible name and shows the visual badge", async () => {
     const { container } = render(<BagLink count={2} />);
 
     expect(screen.getByRole("link", { name: "Sacola, 2 itens" })).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe("BagLink", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("limita o selo a 99+", () => {
+  it("caps the badge at 99+", () => {
     render(<BagLink count={120} />);
 
     expect(screen.getByText("99+")).toBeInTheDocument();

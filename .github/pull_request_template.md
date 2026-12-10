@@ -1,29 +1,29 @@
-## Contexto
+## Context
 
-<!-- Por que esta mudança existe? Qual requisito ou problema ela resolve? -->
+<!-- Why does this change exist? Which requirement or problem does it solve? -->
 
-## O que foi feito
+## What changed
 
-<!-- Resumo por commit, na ordem em que aparecem. -->
+<!-- Summary per commit, in the order they appear. -->
 
 -
 
-## Decisões e trade-offs
+## Decisions and trade-offs
 
-<!-- Escolhas técnicas relevantes e alternativas descartadas. -->
+<!-- Relevant technical choices and discarded alternatives. -->
 
-## Como testar
+## How to test
 
 1. `nvm use && pnpm install`
 2.
 
-## Prints
+## Screenshots
 
-<!-- Para mudanças visuais: desktop e mobile. -->
+<!-- For visual changes: desktop and mobile. -->
 
 ## Checklist
 
-- [ ] `pnpm lint` e `pnpm typecheck` passando
-- [ ] `pnpm test` passando
-- [ ] Navegação por teclado e foco visível verificados
-- [ ] Estados de carregamento, vazio e erro tratados (quando aplicável)
+- [ ] `pnpm lint` and `pnpm typecheck` pass
+- [ ] `pnpm test` passes
+- [ ] Keyboard navigation and visible focus checked
+- [ ] Loading, empty and error states handled (when applicable)

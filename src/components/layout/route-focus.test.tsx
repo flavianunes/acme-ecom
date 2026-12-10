@@ -14,9 +14,9 @@ vi.mock("next/navigation", () => ({
 function Page({ title }: { title?: string }) {
   return (
     <>
-      <button type="button">Controle da vitrine</button>
+      <button type="button">Storefront control</button>
       <main id={MAIN_CONTENT_ID} tabIndex={-1}>
-        {title ? <h1>{title}</h1> : <p>Sem título</p>}
+        {title ? <h1>{title}</h1> : <p>No heading</p>}
       </main>
       <RouteFocus />
     </>
@@ -29,27 +29,30 @@ describe("RouteFocus", () => {
     navigation.search = "";
   });
 
-  it("não mexe no foco na primeira renderização", () => {
+  it("leaves focus untouched on the first render", () => {
     render(<Page title="Produtos" />);
 
     expect(document.body).toHaveFocus();
   });
 
-  it("move o foco para o h1 após uma navegação de rota", () => {
+  it("moves focus to the h1 after a route navigation", () => {
     const { rerender } = render(<Page title="Produtos" />);
-    screen.getByRole("button", { name: "Controle da vitrine" }).focus();
+    screen.getByRole("button", { name: "Storefront control" }).focus();
 
-    navigation.pathname = "/produto/camisa-1-mens-shi-abc-001";
-    rerender(<Page title="Camisa" />);
+    navigation.pathname = "/produto/blue-black-check-shirt-83-men-fas-blu-083";
+    rerender(<Page title="Blue & Black Check Shirt" />);
 
-    const heading = screen.getByRole("heading", { level: 1, name: "Camisa" });
+    const heading = screen.getByRole("heading", {
+      level: 1,
+      name: "Blue & Black Check Shirt",
+    });
     expect(heading).toHaveFocus();
     expect(heading).toHaveAttribute("tabindex", "-1");
   });
 
-  it("move o foco para o h1 quando só a query muda (filtro, ordem, página)", () => {
+  it("moves focus to the h1 when only the query changes (filter, sort, page)", () => {
     const { rerender } = render(<Page title="Produtos" />);
-    screen.getByRole("button", { name: "Controle da vitrine" }).focus();
+    screen.getByRole("button", { name: "Storefront control" }).focus();
 
     navigation.search = "categoria=tops";
     rerender(<Page title="tops" />);
@@ -57,7 +60,7 @@ describe("RouteFocus", () => {
     expect(screen.getByRole("heading", { level: 1, name: "tops" })).toHaveFocus();
   });
 
-  it("usa o main quando a página não tem h1", () => {
+  it("falls back to main when the page has no h1", () => {
     const { rerender } = render(<Page title="Produtos" />);
 
     navigation.pathname = "/sacola";

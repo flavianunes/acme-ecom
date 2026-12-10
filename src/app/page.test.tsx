@@ -6,7 +6,7 @@ import { axe } from "@/test/axe";
 import Home from "./page";
 
 describe("Home", () => {
-  it("renderiza o título sem violações de acessibilidade", async () => {
+  it("renders the heading without accessibility violations", async () => {
     const { container } = render(<Home />);
 
     expect(
