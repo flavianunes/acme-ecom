@@ -14,6 +14,11 @@ if (typeof HTMLCanvasElement !== "undefined") {
   HTMLCanvasElement.prototype.getContext = () => null;
 }
 
+// jsdom has no layout, so it does not implement scrolling into view.
+if (typeof Element !== "undefined" && !Element.prototype.scrollIntoView) {
+  Element.prototype.scrollIntoView = () => {};
+}
+
 beforeAll(() => {
   server.listen({ onUnhandledFrame: "error" });
 });

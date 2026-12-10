@@ -1,27 +1,37 @@
 import { Suspense } from "react";
 
-import { BagLink } from "./bag-link";
-import { Logo } from "./logo";
-import { SearchForm, SearchFormFields } from "./search-form";
+import type { Category } from "@/features/catalog/model/product";
 
-export function SiteHeader() {
+import { BagLink } from "./bag-link";
+import { CategoryNav, CategoryNavLinks } from "./category-nav";
+import { Logo } from "./logo";
+import { getNavigationCategories } from "./navigation-categories";
+import { SearchDisclosure, SearchDisclosureFromUrl } from "./search-disclosure";
+
+/** Brand header: search toggle, centered wordmark, bag, and the categories row. */
+export function SiteHeaderView({ categories }: { categories: Category[] }) {
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/80">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 md:grid-cols-[auto_1fr_auto]">
-        <Logo />
-        <div className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-auto md:w-full md:max-w-md">
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto_1fr] items-center px-4 pt-3 pb-1">
+        <div>
           {/* useSearchParams needs a Suspense boundary to keep the shell static. */}
-          <Suspense fallback={<SearchFormFields />}>
-            <SearchForm />
+          <Suspense fallback={<SearchDisclosure />}>
+            <SearchDisclosureFromUrl />
           </Suspense>
         </div>
-        <nav
-          aria-label="Atalhos da loja"
-          className="col-start-2 row-start-1 md:col-start-3"
-        >
+        <Logo />
+        <nav aria-label="Atalhos da loja" className="justify-self-end">
           <BagLink />
         </nav>
       </div>
+      <Suspense fallback={<CategoryNavLinks categories={categories} />}>
+        <CategoryNav categories={categories} />
+      </Suspense>
     </header>
   );
+}
+
+export async function SiteHeader() {
+  const categories = await getNavigationCategories();
+  return <SiteHeaderView categories={categories} />;
 }
