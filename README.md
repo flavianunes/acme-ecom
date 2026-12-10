@@ -130,8 +130,42 @@ Overlays (widgets que prometem "tornar o site acessível" com um script) não fo
 
 ## Com mais tempo / próximos passos
 
+### Acessibilidade
+
 - Avaliar o **VLibras** (tradução para Libras) carregado sob demanda, como complemento e nunca como substituto da acessibilidade no código.
 - Avaliar **recursos de conforto** (tamanho de fonte, alto contraste) respeitando as preferências do sistema.
+
+### SEO para agentes de IA
+
+Assistentes e agentes de compra leem a loja de um jeito diferente de um buscador tradicional: querem fatos estruturados (preço, estoque, avaliações) e texto que dê para citar.
+
+- **Dados estruturados mais completos**: além de `Product` e `BreadcrumbList`, publicar `Organization` e `WebSite` com `SearchAction`, e manter preço, moeda e disponibilidade do JSON-LD sempre iguais ao que a página mostra.
+- **`llms.txt`** com o mapa da loja (categorias, como ler uma PDP, políticas de entrega e troca) e versões em Markdown das PDPs, mais fáceis de consumir que HTML.
+- **`robots.txt` com política explícita por crawler de IA** (permitir ou bloquear GPTBot, ClaudeBot, PerplexityBot, Google-Extended etc.), decidida com o time de negócio.
+- **Feed de produtos** (formato Google Merchant) gerado do catálogo cacheado, que serve tanto para Shopping quanto para assistentes que consultam feeds.
+- **Protocolos de comércio por agentes**: avaliar expor catálogo, preço e estoque para agentes (por exemplo, um servidor MCP de leitura), sem abrir checkout antes de ter autenticação e antifraude.
+- Medir o resultado: tráfego vindo de assistentes (referrer e user-agent) e se as respostas citam a loja com preço correto.
+
+### Analytics (GA4)
+
+- **Eventos de e-commerce recomendados**: `view_item_list` e `select_item` na vitrine, `view_item` na PDP, `add_to_cart`, `remove_from_cart` e `view_cart` na sacola, com `currency: "USD"` e `items[]` no formato do GA4.
+- **Uma função `track()` tipada** como única porta de saída: os componentes não conhecem o GA, a troca de ferramenta não mexe na UI, e os testes verificam os eventos sem rede.
+- **Consentimento (LGPD)**: banner com recusa tão fácil quanto aceitar e Consent Mode v2. Nada é enviado antes da escolha, e nenhum dado pessoal vai nos eventos.
+- **Sem custo de performance**: script carregado depois da interação ou via `next/script` com `lazyOnload`, medindo o impacto no INP antes e depois.
+
+### Monitoramento
+
+- **Web Vitals de usuários reais** (`useReportWebVitals` enviando para o analytics, ou Vercel Speed Insights), segmentados por página e dispositivo, com metas para LCP, INP e CLS.
+- **Erros de cliente e servidor** com Sentry (ou equivalente), com source maps e ligados aos `error.tsx`, separando os `ApiError` por `kind` (`http`, `network`, `contract`). Um erro de contrato indica que a API mudou e deve gerar alerta.
+- **Saúde da API externa**: taxa de erro e latência da DummyJSON, para saber quando o cache está segurando a loja e quando ela está caindo.
+- **Checks sintéticos**: os testes Playwright do fluxo Vitrine → PDP → Sacola rodando em produção a cada poucos minutos, com alerta.
+
+### Testes A/B
+
+- **Variante decidida no servidor** (feature flags com Vercel Flags SDK, GrowthBook ou Statsig), para não haver flicker nem layout shift. A variante entra na chave do cache, para que o cache de dados e o HTML pré-renderizado continuem funcionando.
+- **Hipóteses candidatas**: adicionar rápido no card vs. só na PDP, "Novidades" vs. "Mais bem avaliados" como ordem padrão, galeria com miniaturas vs. fotos empilhadas.
+- **Métricas**: taxa de adição à sacola e cliques na vitrine (dos eventos do GA4), com uma métrica de proteção (LCP, taxa de erro) para não ganhar conversão às custas de performance.
+- **Cuidados de SEO**: mesma URL canônica e mesmo conteúdo essencial para todas as variantes, sem servir algo diferente para robôs.
 
 ## Uso de IA
 
