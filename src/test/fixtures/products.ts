@@ -1,5 +1,6 @@
 import type { ApiProductSummary } from "@/features/catalog/model/schemas";
 import type { ProductSummary } from "@/features/catalog/model/product";
+import type { Product } from "@/features/product/model/product";
 
 /** Real DummyJSON sample: fashion (with and without brand, out of stock) and outside the allowlist. */
 export const apiProducts = [
@@ -99,6 +100,57 @@ export const apiProducts = [
   },
 ] satisfies ApiProductSummary[];
 
+const CDN_83 =
+  "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt";
+
+/**
+ * Real `GET /products/{id}` payloads (trimmed to the fields the PDP reads, plus
+ * `reviewerEmail`, which the app must drop). Keyed by id.
+ */
+export const apiProductDetails: Record<number, Record<string, unknown>> = {
+  83: {
+    ...apiProducts[0],
+    description:
+      "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern. Made from high-quality fabric, it's suitable for both casual and semi-formal occasions.",
+    images: [1, 2, 3, 4].map((n) => `${CDN_83}/${n}.webp`),
+    reviews: [
+      {
+        rating: 1,
+        comment: "Waste of money!",
+        date: "2025-04-30T09:41:02.053Z",
+        reviewerName: "Logan Lee",
+        reviewerEmail: "logan.lee@x.dummyjson.com",
+      },
+      {
+        rating: 5,
+        comment: "Very satisfied!",
+        date: "2025-04-30T09:41:02.053Z",
+        reviewerName: "Zachary Lee",
+        reviewerEmail: "zachary.lee@x.dummyjson.com",
+      },
+      {
+        rating: 4,
+        comment: "Fast shipping!",
+        date: "2025-04-30T09:41:02.053Z",
+        reviewerName: "Aurora Rodriguez",
+        reviewerEmail: "aurora.rodriguez@x.dummyjson.com",
+      },
+    ],
+    shippingInformation: "Ships in 3-5 business days",
+    returnPolicy: "30 days return policy",
+    warrantyInformation: "3 year warranty",
+    minimumOrderQuantity: 18,
+  },
+  1: {
+    ...apiProducts[1],
+    description: "The Essence Mascara Lash Princess is a popular mascara.",
+    reviews: [],
+    shippingInformation: "Ships in 3-5 business days",
+    returnPolicy: "No return policy",
+    warrantyInformation: "1 week warranty",
+  },
+};
+
 export const apiCategories = [
   {
     slug: "beauty",
@@ -151,6 +203,36 @@ export function makeProduct(overrides: Partial<ProductSummary> = {}): ProductSum
     stock: 38,
     availability: "in-stock",
     tags: ["clothing", "men's shirts"],
+    ...overrides,
+  };
+}
+
+/** Full PDP product (product 83) for UI and pure logic tests. */
+export function makeProductDetail(overrides: Partial<Product> = {}): Product {
+  return {
+    ...makeProduct({ id: 83 }),
+    description:
+      "The Blue & Black Check Shirt is a stylish and comfortable men's shirt featuring a classic check pattern.",
+    images: [1, 2, 3, 4].map((n) => `${CDN_83}/${n}.webp`),
+    reviews: [
+      {
+        reviewerName: "Logan Lee",
+        rating: 1,
+        comment: "Waste of money!",
+        date: "2025-04-30T09:41:02.053Z",
+      },
+      {
+        reviewerName: "Zachary Lee",
+        rating: 5,
+        comment: "Very satisfied!",
+        date: "2025-04-30T09:41:02.053Z",
+      },
+    ],
+    details: {
+      shipping: "Ships in 3-5 business days",
+      returns: "30 days return policy",
+      warranty: "3 year warranty",
+    },
     ...overrides,
   };
 }
