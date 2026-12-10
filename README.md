@@ -54,13 +54,31 @@ Organização por feature em `src/features/{catalog,product,bag}`, cada uma com 
 - **Dados no servidor com cache**: React Server Components buscam na DummyJSON com `'use cache'` + `cacheLife`/`cacheTag`; não há biblioteca de cache no cliente.
 - **Moeda**: os preços da API estão em dólar e são exibidos como vêm (`US$ 9,99`), sem conversão.
 
+### Por que não usei TanStack Query
+
+Nenhum dado desta loja precisa ser buscado ou cacheado no navegador, então uma biblioteca de cache no cliente seria uma segunda camada duplicando a do servidor:
+
+- **Catálogo e categorias são só leitura** e chegam prontos no HTML: Server Components chamam funções com `'use cache'` + `cacheLife`. Isso é melhor para LCP e SEO e não chama a API a cada visita.
+- **Filtros, ordenação, busca e "Ver mais" vivem na URL.** Cada mudança é uma navegação que o servidor responde a partir do cache; o cache de navegação e o prefetch do Next já fazem no cliente o papel de reaproveitar e pré-carregar.
+- **A sacola é estado local** (Zustand + `localStorage`): os endpoints de carrinho da DummyJSON não persistem nada, então não há mutação para invalidar nem update otimista.
+
+Colocar TanStack Query significaria duplicar o cache (prefetch no servidor + `HydrationBoundary` + uma cópia no cliente que precisa ficar coerente com o `cacheLife`) ou levar a busca para o navegador (perdendo o HTML pronto e a URL como fonte de verdade), com ~13 kB de JS a mais. Ele entraria, restrito à parte que precisa dele, se surgisse dado buscado fora de uma navegação: autocomplete da busca, estoque em tempo real na PDP ou um carrinho de verdade no servidor.
+
+### Header e footer
+
+- **Header "Marca"**: o nome ACME centralizado é o logo, a sacola fica à direita e a busca abre sob demanda num painel que flutua sob o header, sem empurrar a página. As categorias ficam numa linha de links logo abaixo, com "Novidades" primeiro. É a única navegação por categoria: a vitrine não repete abas.
+- **Busca com `<details>` nativo**: abre e funciona antes da hidratação e sem JavaScript. Com JS, o campo recebe foco, Esc fecha e devolve o foco ao botão, clicar fora fecha e a navegação também fecha. O envio usa `next/form` (navegação no cliente, com fallback de formulário GET).
+- **Footer "Assinatura"**: fundo invertido, todas as categorias, "Voltar ao topo" (que também leva o foco ao conteúdo) e o nome Acme gigante, que sobe ao entrar na tela. Sem JS ou com `prefers-reduced-motion`, ele fica estático.
+- **Categorias resilientes**: header e footer leem as categorias cacheadas da API. Se a API falhar, usam a allowlist local com os mesmos nomes, porque o shell aparece em todas as páginas e não pode cair junto.
+- **Direção visual escolhida em protótipos**: três variantes de vitrine, header e footer foram comparadas lado a lado antes de implementar. Os protótipos não entram no repositório.
+
 ## Acessibilidade
 
 Meta: WCAG 2.2 nível AA, resolvida no HTML e nos componentes.
 
 <!-- TODO: detalhar o que foi feito e como foi validado. -->
 
-- Skip link, landmarks, um `h1` por página e foco gerenciado na navegação
+- Skip link, landmarks, um `h1` por página e foco gerenciado na navegação (o foco vai para o `h1` ao trocar de rota ou de filtro; alvos de foco programático, com `tabindex="-1"`, não mostram anel porque não são controles)
 - Tudo operável por teclado, foco sempre visível
 - Anúncios de mudanças com `aria-live`
 - Respeito a `prefers-reduced-motion` e zoom de 200%
