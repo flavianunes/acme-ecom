@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import { AddToBagButton } from "@/features/bag/components/add-to-bag-button";
 import { buildProductPath } from "@/features/product/lib/product-url";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +25,8 @@ const SIZES = {
 /**
  * The whole card is clickable through a "stretched" title link, so there is a
  * single link per product and nothing interactive is nested inside it. The
- * image is decorative (`alt=""`): the name is already the link text.
+ * image is decorative (`alt=""`): the name is already the link text. The
+ * quick-add button sits above the stretched link (`z-10`), outside of it.
  */
 export function ProductCard({
   product,
@@ -63,20 +65,35 @@ export function ProductCard({
         ) : null}
       </div>
 
-      <div className="flex min-w-0 flex-col gap-1">
-        <h2 className={cn("font-semibold", lead ? "text-2xl tracking-tight" : "text-sm")}>
-          <Link
-            href={buildProductPath(product)}
-            className="after:absolute after:inset-0 after:rounded-3xl after:content-['']"
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h2
+            className={cn("font-semibold", lead ? "text-2xl tracking-tight" : "text-sm")}
           >
-            {product.title}
-          </Link>
-        </h2>
-        <ProductPrice product={product} size={lead ? "lg" : "md"} />
-        <p className="text-xs text-muted-foreground">
-          <ProductRating rating={product.rating} />
-          {soldOut ? <span> · Esgotado</span> : null}
-        </p>
+            <Link
+              href={buildProductPath(product)}
+              className="after:absolute after:inset-0 after:rounded-3xl after:content-['']"
+            >
+              {product.title}
+            </Link>
+          </h2>
+          <ProductPrice product={product} size={lead ? "lg" : "md"} />
+          <p className="text-xs text-muted-foreground">
+            <ProductRating rating={product.rating} />
+            {soldOut ? <span> · Esgotado</span> : null}
+          </p>
+        </div>
+        <AddToBagButton
+          product={{
+            productId: product.id,
+            sku: product.sku,
+            slug: product.slug,
+            title: product.title,
+            price: product.price,
+            image: product.image,
+            stock: product.stock,
+          }}
+        />
       </div>
     </article>
   );

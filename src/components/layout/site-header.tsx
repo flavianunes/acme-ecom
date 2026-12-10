@@ -2,7 +2,7 @@ import { Suspense } from "react";
 
 import type { Category } from "@/features/catalog/model/product";
 
-import { BagLink } from "./bag-link";
+import { BagLinkWithCount } from "./bag-link-with-count";
 import { CategoryNav, CategoryNavLinks } from "./category-nav";
 import { Logo } from "./logo";
 import { getNavigationCategories } from "./navigation-categories";
@@ -21,7 +21,7 @@ export function SiteHeaderView({ categories }: { categories: Category[] }) {
         </div>
         <Logo />
         <nav aria-label="Atalhos da loja" className="justify-self-end">
-          <BagLink />
+          <BagLinkWithCount />
         </nav>
       </div>
       <Suspense fallback={<CategoryNavLinks categories={categories} />}>
