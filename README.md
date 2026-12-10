@@ -1,86 +1,86 @@
-# Acme — fashion store
+# Acme — loja de moda
 
-Fashion e-commerce covering the **Storefront → Product page → Bag** flow, built with Next.js (App Router), React and TypeScript on top of [DummyJSON](https://dummyjson.com/docs/products).
+E-commerce de moda com o fluxo **Vitrine → Página de produto → Sacola**, feito com Next.js (App Router), React e TypeScript, consumindo a [DummyJSON](https://dummyjson.com/docs/products).
 
-> Acme is a fictional brand. The UI is in Brazilian Portuguese.
+> Acme é uma marca fictícia.
 
-## Getting started
+## Como rodar
 
-Requirements: Node at the version in [`.nvmrc`](.nvmrc) and pnpm at the version pinned in `packageManager` in `package.json`.
+Pré-requisitos: Node na versão de [`.nvmrc`](.nvmrc) e pnpm na versão fixada em `packageManager` do `package.json`.
 
 ```bash
-nvm install   # uses the version from .nvmrc
+nvm install   # usa a versão do .nvmrc
 npm install -g pnpm@12.28.0
 pnpm install
 pnpm dev
 ```
 
-> Node 25+ no longer ships Corepack, so pnpm is installed with `npm install -g`.
+> O Node 25+ não traz mais o Corepack, por isso o pnpm é instalado com `npm install -g`.
 
-The app runs at <http://localhost:3000>.
+A aplicação sobe em <http://localhost:3000>.
 
 ### Scripts
 
-| Script                          | What it does                                       |
-| ------------------------------- | -------------------------------------------------- |
-| `pnpm dev`                      | Development server                                 |
-| `pnpm build` / `pnpm start`     | Production build and server                        |
-| `pnpm lint`                     | ESLint (Next, TypeScript, strict `jsx-a11y`)       |
-| `pnpm format:check`             | Prettier (with Tailwind class sorting)             |
-| `pnpm typecheck`                | Generates Next route types and runs `tsc --noEmit` |
-| `pnpm test` / `pnpm test:watch` | Vitest + Testing Library + axe                     |
-| `pnpm test:coverage`            | Tests with coverage (v8)                           |
+| Script                          | O que faz                                           |
+| ------------------------------- | --------------------------------------------------- |
+| `pnpm dev`                      | Servidor de desenvolvimento                         |
+| `pnpm build` / `pnpm start`     | Build e servidor de produção                        |
+| `pnpm lint`                     | ESLint (Next, TypeScript, `jsx-a11y` estrito)       |
+| `pnpm format:check`             | Prettier (com ordenação de classes do Tailwind)     |
+| `pnpm typecheck`                | Gera os tipos de rota do Next e roda `tsc --noEmit` |
+| `pnpm test` / `pnpm test:watch` | Vitest + Testing Library + axe                      |
+| `pnpm test:coverage`            | Testes com cobertura (v8)                           |
 
 ## Stack
 
-- **Next.js** (App Router, Cache Components) + **React** + strict **TypeScript**
-- **shadcn/ui** (neutral theme) + **Tailwind CSS** + `lucide-react` icons
-- **Zod** at the API boundary
-- **Zustand** (+ `persist`) for the bag
-- **Vitest**, **Testing Library**, **vitest-axe** and **MSW** for tests
-- **GitHub Actions**: format, lint, typecheck and tests on every PR
+- **Next.js** (App Router, Cache Components) + **React** + **TypeScript** estrito
+- **shadcn/ui** (tema neutral) + **Tailwind CSS** + ícones `lucide-react`
+- **Zod** na fronteira com a API
+- **Zustand** (+ `persist`) para a sacola
+- **Vitest**, **Testing Library**, **vitest-axe** e **MSW** nos testes
+- **GitHub Actions**: format, lint, typecheck e testes em todo PR
 
-## Architecture
+## Arquitetura
 
-<!-- TODO: fill in as the deliveries land. -->
+<!-- TODO: preencher ao longo das entregas. -->
 
-Feature-based layout in `src/features/{catalog,product,bag}`, each with `api/`, `model/`, `lib/` and `components/`, tests colocated with the code. `src/app` stays thin (routes, metadata and boundaries); `src/components/ui` holds only shadcn components and `src/components/layout` holds the app shell.
+Organização por feature em `src/features/{catalog,product,bag}`, cada uma com `api/`, `model/`, `lib/` e `components/`, testes ao lado do código. `src/app` fica fino (rotas, metadata e boundaries); `src/components/ui` contém só componentes do shadcn e `src/components/layout`, o shell da aplicação.
 
-## Decisions and trade-offs
+## Decisões e trade-offs
 
-<!-- TODO: rendering and data strategy per page. -->
+<!-- TODO: estratégia de renderização e de dados por página. -->
 
-- **The URL is the source of truth** for filters, sorting, search and page: every storefront state is shareable and survives a reload.
-- **Cached server data**: React Server Components fetch DummyJSON with `'use cache'` + `cacheLife`/`cacheTag`; there is no client-side cache library.
-- **Currency**: API prices are in US dollars and shown as they come (`US$ 9,99`), without conversion.
+- **A URL é a fonte de verdade** de filtros, ordenação, busca e página: todo estado da vitrine é compartilhável e sobrevive a um recarregamento.
+- **Dados no servidor com cache**: React Server Components buscam na DummyJSON com `'use cache'` + `cacheLife`/`cacheTag`; não há biblioteca de cache no cliente.
+- **Moeda**: os preços da API estão em dólar e são exibidos como vêm (`US$ 9,99`), sem conversão.
 
-## Accessibility
+## Acessibilidade
 
-Target: WCAG 2.2 level AA, solved in the HTML and the components.
+Meta: WCAG 2.2 nível AA, resolvida no HTML e nos componentes.
 
-<!-- TODO: detail what was done and how it was validated. -->
+<!-- TODO: detalhar o que foi feito e como foi validado. -->
 
-- Skip link, landmarks, one `h1` per page and managed focus on navigation
-- Everything operable by keyboard, focus always visible
-- Changes announced with `aria-live`
-- Respects `prefers-reduced-motion` and 200% zoom
-- `eslint-plugin-jsx-a11y` in lint and axe in every component test
-- Manual validation with a screen reader
+- Skip link, landmarks, um `h1` por página e foco gerenciado na navegação
+- Tudo operável por teclado, foco sempre visível
+- Anúncios de mudanças com `aria-live`
+- Respeito a `prefers-reduced-motion` e zoom de 200%
+- `eslint-plugin-jsx-a11y` no lint e axe em todos os testes de componente
+- Validação manual com leitor de tela
 
-### Why there is no accessibility overlay
+### Por que não usei um overlay de acessibilidade
 
-Overlays (widgets that promise to "make the site accessible" with a script) were not used because:
+Overlays (widgets que prometem "tornar o site acessível" com um script) não foram usados porque:
 
-- **They do not fix the accessibility tree.** Semantics, focus order and accessible names have to be solved in the HTML; an overlay only adds a layer on top.
-- **They can conflict with real assistive technology**, such as the screen readers and magnifiers people already use and have configured.
-- **They give no legal guarantee** of compliance.
-- **They cost performance**: a third-party script, loaded on every page, competing with the content.
+- **Não corrigem a árvore de acessibilidade.** Problemas de semântica, ordem de foco e nomes acessíveis precisam ser resolvidos no HTML; o overlay só adiciona uma camada por cima.
+- **Podem conflitar com tecnologias assistivas reais**, como leitores de tela e ampliadores que a pessoa já usa e configurou.
+- **Não dão garantia jurídica** de conformidade.
+- **Custam performance**: script de terceiro, carregado em toda página, competindo com o conteúdo.
 
-## With more time / next steps
+## Com mais tempo / próximos passos
 
-- Evaluate **VLibras** (Brazilian Sign Language translation) loaded on demand, as a complement and never as a replacement for accessibility in the code.
-- Evaluate **comfort features** (font size, high contrast) that respect system preferences.
+- Avaliar o **VLibras** (tradução para Libras) carregado sob demanda, como complemento e nunca como substituto da acessibilidade no código.
+- Avaliar **recursos de conforto** (tamanho de fonte, alto contraste) respeitando as preferências do sistema.
 
-## AI usage
+## Uso de IA
 
-<!-- TODO: describe how AI was used during development. -->
+<!-- TODO: descrever como a IA foi usada no desenvolvimento. -->
