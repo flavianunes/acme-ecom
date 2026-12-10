@@ -50,7 +50,7 @@ export function ProductCard({
           preload={preload}
           sizes={lead ? SIZES.lead : SIZES.regular}
           className={cn(
-            "object-contain mix-blend-multiply transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.02]",
+            "object-contain mix-blend-multiply transition-[scale] duration-200 ease-out motion-reduce:transition-none pointer-fine:group-hover:scale-[1.02]",
             lead ? "p-10" : "p-6",
             soldOut && "opacity-50",
           )}

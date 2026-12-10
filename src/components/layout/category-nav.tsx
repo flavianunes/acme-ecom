@@ -44,7 +44,7 @@ export function CategoryNavLinks({
                 aria-current={current ? "page" : undefined}
                 className={cn(
                   "relative inline-flex h-11 items-center text-sm whitespace-nowrap transition-colors duration-150",
-                  "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:scale-x-0 after:bg-foreground after:transition-transform after:duration-200 after:ease-out",
+                  "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:scale-x-0 after:bg-foreground after:transition-[scale] after:duration-200 after:ease-out motion-reduce:after:transition-none",
                   current
                     ? "font-semibold text-foreground after:scale-x-100"
                     : "text-muted-foreground hover:text-foreground",

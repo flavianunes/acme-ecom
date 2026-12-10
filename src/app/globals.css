@@ -4,6 +4,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Motion tokens. Tailwind's built-in curves are too soft for UI; these
+ * override `ease-out` / `ease-in-out` everywhere (utilities and tw-animate).
+ */
+@theme {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -129,14 +138,14 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /*
+   * Reduced motion means fewer and gentler animations, not none: each
+   * component drops its movement (translate/scale) with `motion-reduce:` and
+   * keeps the fades that help follow a change.
+   */
   @media (prefers-reduced-motion: reduce) {
-    *,
-    ::before,
-    ::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
+    html {
+      scroll-behavior: auto;
     }
   }
 }

@@ -29,9 +29,8 @@ export function BagLink({ count }: BagLinkProps) {
         </span>
         {showBadge ? (
           <span
-            key={count}
             aria-hidden="true"
-            className="absolute top-1 left-6 flex min-w-5 animate-in items-center justify-center rounded-full bg-primary px-1 text-xs leading-5 font-semibold text-primary-foreground tabular-nums duration-150 ease-out zoom-in-75 sm:static"
+            className="absolute top-1 left-6 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs leading-5 font-semibold text-primary-foreground tabular-nums transition-[opacity,scale] duration-150 ease-out sm:static starting:scale-75 starting:opacity-0 motion-reduce:starting:scale-100"
           >
             {count > 99 ? "99+" : count}
           </span>
