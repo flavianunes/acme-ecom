@@ -1,38 +1,17 @@
 import Link from "next/link";
 
-import { cn } from "@/lib/utils";
-
-/** Acme mark: SVG monogram + name. Purely decorative for screen readers. */
-function LogoMark({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      focusable="false"
-      className={cn("size-7", className)}
-    >
-      <rect width="32" height="32" rx="8" className="fill-primary" />
-      <path
-        d="M9 23 16 8l7 15M11.6 17.5h8.8"
-        fill="none"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="stroke-primary-foreground"
-      />
-    </svg>
-  );
-}
-
+/** Acme wordmark: the logo is the name itself, spaced out in capitals. */
 export function Logo() {
   return (
     <Link
       href="/"
       aria-label="Acme, página inicial"
-      className="inline-flex min-h-11 items-center gap-2 rounded-md text-xl font-extrabold tracking-tight"
+      className="inline-flex min-h-11 items-center rounded-md px-2 text-2xl font-extrabold tracking-[0.35em] uppercase md:text-3xl"
     >
-      <LogoMark />
-      <span aria-hidden="true">Acme</span>
+      {/* Trailing tracking would push the word off-center; pull it back. */}
+      <span aria-hidden="true" className="-mr-[0.35em]">
+        Acme
+      </span>
     </Link>
   );
 }
