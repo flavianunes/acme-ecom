@@ -6,11 +6,11 @@ import { useEffect, useRef } from "react";
 import { MAIN_CONTENT_ID } from "./skip-link";
 
 /**
- * Navegações no cliente não movem o foco como um carregamento completo, então
- * quem usa teclado ou leitor de tela ficaria parado no link/controle que acabou
- * de acionar. Ao mudar a rota ou a query (filtro, ordem, busca, página), o foco
- * vai para o `h1` da página (ou para o `main`), que passa a ser lido do topo.
- * O título do documento já é anunciado pelo route announcer do Next.js.
+ * Client-side navigations do not move focus like a full page load does, so
+ * keyboard and screen reader users would stay on the link or control they just
+ * activated. When the route or the query changes (filter, sort, search, page),
+ * focus moves to the page `h1` (or to `main`), which is then read from the top.
+ * The document title is already announced by the Next.js route announcer.
  */
 export function RouteFocus() {
   const pathname = usePathname();

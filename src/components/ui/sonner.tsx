@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 
-// Sem tema escuro por enquanto: o Toaster fica fixo no tema claro (sem next-themes).
+// No dark theme yet: the Toaster is pinned to the light theme (no next-themes).
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner

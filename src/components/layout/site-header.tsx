@@ -10,7 +10,7 @@ export function SiteHeader() {
       <div className="mx-auto grid w-full max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 gap-y-3 px-4 py-3 md:grid-cols-[auto_1fr_auto]">
         <Logo />
         <div className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1 md:mx-auto md:w-full md:max-w-md">
-          {/* useSearchParams precisa de Suspense para o shell continuar estático. */}
+          {/* useSearchParams needs a Suspense boundary to keep the shell static. */}
           <Suspense fallback={<SearchFormFields />}>
             <SearchForm />
           </Suspense>

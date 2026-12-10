@@ -64,7 +64,7 @@
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
-  /* Acessibilidade: borda de campos e anel de foco precisam de 3:1 (WCAG 1.4.11). */
+  /* Accessibility: input borders and the focus ring need 3:1 contrast (WCAG 1.4.11). */
   --input: oklch(0.556 0 0);
   --ring: oklch(0.205 0 0);
   --chart-1: oklch(0.87 0 0);
@@ -142,10 +142,10 @@
 }
 
 /*
- * Foco sempre visível em qualquer elemento interativo (WCAG 2.4.7 / 2.4.11).
- * Fica fora de @layer de propósito: estilos sem camada vencem o utilitário
- * `outline-none` dos componentes do shadcn, cujo anel translúcido sozinho não
- * garante contraste de 3:1.
+ * Always-visible focus on every interactive element (WCAG 2.4.7 / 2.4.11).
+ * Deliberately outside @layer: unlayered styles win over the `outline-none`
+ * utility in the shadcn components, whose translucent ring alone does not
+ * guarantee 3:1 contrast.
  */
 :focus-visible {
   outline: 2px solid var(--ring);

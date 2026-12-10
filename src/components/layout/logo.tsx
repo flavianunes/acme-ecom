@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
-/** Marca da Acme: monograma em SVG + nome. Puramente decorativo para leitores de tela. */
+/** Acme mark: SVG monogram + name. Purely decorative for screen readers. */
 function LogoMark({ className }: { className?: string }) {
   return (
     <svg

@@ -1,8 +1,8 @@
 export const MAIN_CONTENT_ID = "conteudo";
 
 /**
- * Primeiro elemento focável de toda página: permite pular o cabeçalho e ir
- * direto ao conteúdo (WCAG 2.4.1 Bypass Blocks).
+ * First focusable element on every page: lets users skip the header and go
+ * straight to the content (WCAG 2.4.1 Bypass Blocks).
  */
 export function SkipLink() {
   return (

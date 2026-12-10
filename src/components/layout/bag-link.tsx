@@ -11,8 +11,8 @@ export function bagLinkLabel(count: number | undefined) {
 
 type BagLinkProps = {
   /**
-   * Quantidade de itens. `undefined` enquanto a sacola (persistida no
-   * navegador) não foi hidratada: nada de contador no HTML do servidor.
+   * Item count. `undefined` until the bag (persisted in the browser) has
+   * hydrated, so the server HTML never renders a count.
    */
   count?: number;
 };

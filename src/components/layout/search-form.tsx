@@ -13,8 +13,9 @@ type SearchFormFieldsProps = {
 };
 
 /**
- * Formulário GET comum: a busca funciona antes da hidratação e sem JavaScript.
- * Enviar navega para a vitrine com `?q=` (e, por não levar `pagina`, volta à página 1).
+ * Plain GET form: search works before hydration and without JavaScript.
+ * Submitting navigates to the storefront with `?q=` (and, since it does not
+ * carry `pagina`, back to page 1).
  */
 export function SearchFormFields({ className, defaultValue }: SearchFormFieldsProps) {
   return (
@@ -47,7 +48,7 @@ export function SearchFormFields({ className, defaultValue }: SearchFormFieldsPr
   );
 }
 
-/** Mantém o campo sincronizado com o `?q=` atual após navegações no cliente. */
+/** Keeps the field in sync with the current `?q=` after client-side navigations. */
 export function SearchForm({ className }: { className?: string }) {
   const searchParams = useSearchParams();
   return (
