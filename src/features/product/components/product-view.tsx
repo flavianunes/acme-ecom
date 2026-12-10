@@ -74,7 +74,7 @@ function AvailabilityNote({ product }: { product: Product }) {
 }
 
 /**
- * The PDP ("Clássica" layout): gallery and buy column side by side from
+ * The PDP: gallery and buy column side by side from
  * `md`, stacked on mobile; reviews and related products below. Reading order
  * is name → price → rating → add to bag → description → details.
  */

@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-/** Loading state of the PDP, in the shape of the "Clássica" layout. */
+/** Loading state of the PDP, in the same shape as the page (gallery + buy column). */
 export function ProductSkeleton() {
   return (
     <div aria-busy="true" className="flex flex-col gap-6">
