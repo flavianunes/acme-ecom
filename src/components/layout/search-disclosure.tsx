@@ -51,7 +51,14 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
               { opacity: 0, translate: "0 -0.25rem" },
               { opacity: 1, translate: "0 0" },
             ],
-        { duration: 200, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+        {
+          duration: 200,
+          // The --ease-out token from globals.css (WAAPI cannot read var()).
+          easing:
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--ease-out")
+              .trim() || "ease-out",
+        },
       );
     };
     const onKeyDown = (event: KeyboardEvent) => {

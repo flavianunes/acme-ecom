@@ -10,7 +10,10 @@ import { productItemSelector } from "./product-item-selector";
 function PendingIcon() {
   const { pending } = useLinkStatus();
   return pending ? (
-    <Loader2Icon aria-hidden="true" className="size-4 animate-spin" />
+    <Loader2Icon
+      aria-hidden="true"
+      className="size-4 animate-spin [animation-duration:700ms]"
+    />
   ) : null;
 }
 

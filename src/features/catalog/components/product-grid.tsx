@@ -13,6 +13,14 @@ type ProductGridProps = {
 };
 
 const PRELOADED = 3;
+const STAGGER_STEPS = 8;
+const STAGGER_TOTAL_MS = 200;
+
+/** Ease-out spread of entrance delays: generous gaps first, then tighter. */
+export function enterDelay(step: number) {
+  const t = Math.min(Math.max(step, 0), STAGGER_STEPS) / STAGGER_STEPS;
+  return Math.round(STAGGER_TOTAL_MS * (1 - (1 - t) ** 2));
+}
 
 /**
  * 2 columns on phones, 4 from `md`. The first product is the lead tile
@@ -37,7 +45,7 @@ export function ProductGrid({
           data-new={index >= firstNewIndex && page > 1 ? "" : undefined}
           style={
             {
-              "--stagger": Math.max(0, index - (page > 1 ? firstNewIndex : 0)),
+              "--enter-delay": `${enterDelay(index - (page > 1 ? firstNewIndex : 0))}ms`,
             } as CSSProperties
           }
           className={index === 0 ? "col-span-2 md:row-span-2" : undefined}

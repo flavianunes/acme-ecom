@@ -60,15 +60,15 @@ export function AddToBagButton({
       <PlusIcon
         aria-hidden="true"
         className={cn(
-          "col-start-1 row-start-1 size-5 transition-[opacity,scale] duration-150 ease-out motion-reduce:scale-100",
-          confirmed ? "scale-50 opacity-0" : "scale-100 opacity-100",
+          "col-start-1 row-start-1 size-5 transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:scale-100",
+          confirmed ? "scale-50 opacity-0 blur-[2px]" : "scale-100 opacity-100",
         )}
       />
       <CheckIcon
         aria-hidden="true"
         className={cn(
-          "col-start-1 row-start-1 size-5 transition-[opacity,scale] duration-150 ease-out motion-reduce:scale-100",
-          confirmed ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          "col-start-1 row-start-1 size-5 transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:scale-100",
+          confirmed ? "scale-100 opacity-100" : "scale-50 opacity-0 blur-[2px]",
         )}
       />
     </button>
