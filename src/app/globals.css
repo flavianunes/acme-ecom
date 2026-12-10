@@ -133,6 +133,17 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /*
+   * Tailwind v4 resets buttons to the default cursor. Everything clickable
+   * shows the pointer; disabled controls keep the default one.
+   */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
