@@ -6,6 +6,12 @@ import { axe } from "@/test/axe";
 
 import { ProductGallery } from "./product-gallery";
 
+const animateScrollLeft = vi.hoisted(() => vi.fn(() => () => {}));
+vi.mock("@/lib/animate-scroll", () => ({
+  animateScrollLeft,
+  easingFromToken: () => (progress: number) => progress,
+}));
+
 const title = "Blue & Black Check Shirt";
 const images = [1, 2, 3, 4].map(
   (n) =>
@@ -81,6 +87,7 @@ describe("ProductGallery", () => {
       Element.prototype.scrollTo = original;
       window.matchMedia = originalMatchMedia;
       scrollTo.mockReset();
+      animateScrollLeft.mockClear();
     });
 
     function setup(reducedMotion = false) {
@@ -89,15 +96,18 @@ describe("ProductGallery", () => {
       return userEvent.setup();
     }
 
-    it("slides to the photo on a thumbnail click", async () => {
+    it("slides to the photo in 250ms on a thumbnail click", async () => {
       const user = setup();
       render(<ProductGallery title={title} images={images} />);
 
       await user.click(thumb(3));
 
-      expect(scrollTo).toHaveBeenLastCalledWith(
-        expect.objectContaining({ behavior: "smooth" }),
+      expect(animateScrollLeft).toHaveBeenCalledWith(
+        screen.getByRole("region", { name: "Fotos do produto" }),
+        expect.any(Number),
+        expect.objectContaining({ duration: 250 }),
       );
+      expect(scrollTo).not.toHaveBeenCalled();
     });
 
     it("jumps instantly when the change comes from the keyboard", async () => {
@@ -110,6 +120,7 @@ describe("ProductGallery", () => {
       expect(scrollTo).toHaveBeenLastCalledWith(
         expect.objectContaining({ behavior: "instant" }),
       );
+      expect(animateScrollLeft).not.toHaveBeenCalled();
     });
 
     it("jumps instantly with reduced motion", async () => {
@@ -121,6 +132,7 @@ describe("ProductGallery", () => {
       expect(scrollTo).toHaveBeenLastCalledWith(
         expect.objectContaining({ behavior: "instant" }),
       );
+      expect(animateScrollLeft).not.toHaveBeenCalled();
     });
   });
 

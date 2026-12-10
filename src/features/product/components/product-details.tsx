@@ -32,7 +32,7 @@ export function ProductDetails({
             {item.title}
             <PlusIcon
               aria-hidden="true"
-              className="size-4 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45"
+              className="size-4 shrink-0 transition-transform duration-200 ease-out group-open:rotate-45 motion-reduce:transition-none"
             />
           </summary>
           <p className="pb-5 text-sm wrap-anywhere text-muted-foreground">{item.body}</p>
