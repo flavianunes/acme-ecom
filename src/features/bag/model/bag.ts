@@ -19,6 +19,27 @@ export type BagItem = z.infer<typeof bagItemSchema>;
 /** What a caller needs to add a product (everything but the quantity). */
 export type BagProduct = Omit<BagItem, "quantity">;
 
+/** The bag line fields of any product shape (card, PDP). */
+export function toBagProduct(product: {
+  id: number;
+  sku: string;
+  slug: string;
+  title: string;
+  price: number;
+  image: string;
+  stock: number;
+}): BagProduct {
+  return {
+    productId: product.id,
+    sku: product.sku,
+    slug: product.slug,
+    title: product.title,
+    price: product.price,
+    image: product.image,
+    stock: product.stock,
+  };
+}
+
 export type AddResult = {
   items: BagItem[];
   /** Units actually added (0 when nothing could be added). */

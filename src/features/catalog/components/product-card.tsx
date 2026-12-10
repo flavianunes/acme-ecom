@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { AddToBagButton } from "@/features/bag/components/add-to-bag-button";
+import { toBagProduct } from "@/features/bag/model/bag";
 import { buildProductPath } from "@/features/product/lib/product-url";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,8 @@ type ProductCardProps = {
   lead?: boolean;
   /** Preload the image (the first products are the LCP candidates). */
   preload?: boolean;
+  /** Heading level of the name: `h3` when the grid sits under its own `h2`. */
+  headingLevel?: "h2" | "h3";
 };
 
 const SIZES = {
@@ -32,6 +35,7 @@ export function ProductCard({
   product,
   lead = false,
   preload = false,
+  headingLevel: Heading = "h2",
 }: ProductCardProps) {
   const soldOut = product.availability === "out-of-stock";
 
@@ -69,7 +73,7 @@ export function ProductCard({
         <div className="flex min-w-0 flex-col gap-1">
           {/* Small cards clamp at two lines so rows stay aligned; the full name
               is still the link text (read by screen readers) and the tooltip. */}
-          <h2
+          <Heading
             title={lead ? undefined : product.title}
             className={cn(
               "font-semibold",
@@ -82,24 +86,14 @@ export function ProductCard({
             >
               {product.title}
             </Link>
-          </h2>
+          </Heading>
           <ProductPrice product={product} size={lead ? "lg" : "md"} />
           <p className="text-xs text-muted-foreground">
             <ProductRating rating={product.rating} />
             {soldOut ? <span> · Esgotado</span> : null}
           </p>
         </div>
-        <AddToBagButton
-          product={{
-            productId: product.id,
-            sku: product.sku,
-            slug: product.slug,
-            title: product.title,
-            price: product.price,
-            image: product.image,
-            stock: product.stock,
-          }}
-        />
+        <AddToBagButton product={toBagProduct(product)} />
       </div>
     </article>
   );

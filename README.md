@@ -19,6 +19,13 @@ pnpm dev
 
 A aplicação sobe em <http://localhost:3000>.
 
+Variáveis de ambiente (todas opcionais):
+
+| Variável               | Para que serve                                                                                                                                              |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL` | Endereço público da loja, usado nas URLs absolutas do JSON-LD e no link canônico. Sem ela, vale o domínio de produção da Vercel ou `http://localhost:3000`. |
+| `DUMMYJSON_BASE_URL`   | Troca o host da DummyJSON (por exemplo, por um host inválido, para ver as telas de erro).                                                                   |
+
 ### Scripts
 
 | Script                          | O que faz                                           |
@@ -61,6 +68,17 @@ Organização por feature em `src/features/{catalog,product,bag}`, cada uma com 
 - **Ordenação num `<select>` nativo**: funciona sem JS (com o botão "Aplicar" do `<noscript>`) e usa o seletor do sistema no celular. Com JS, a troca navega numa transição (resultados com `aria-busy`) e o foco fica no select.
 - **Movimento**: a entrada escalonada (200ms, ease-out, 30ms entre itens, no máximo 8) só roda depois de navegações no cliente. Nunca roda na primeira pintura, para não atrasar o LCP, e é desligada por `prefers-reduced-motion`.
 
+### Página de produto
+
+- **URL `/produto/[slug]-[id]-[sku]`**: a busca é só pelo `id`; slug e sku deixam a URL legível. Um slug antigo, um sku errado ou outra caixa redirecionam (`permanentRedirect`) para a URL canônica, que também vai no `<link rel="canonical">`. Segmento inválido, produto inexistente ou fora das categorias de moda mostram "Produto não encontrado".
+- **SSG dos 49 produtos + revalidação**: `generateStaticParams` gera as URLs canônicas a partir do catálogo cacheado e `getProduct(id)` usa `'use cache'` (revalidado a cada hora). Quem chega por uma URL canônica recebe HTML pronto, sem chamada à API.
+- **Status HTTP das URLs fora da lista**: a URL é lida dentro de `<Suspense>`, então um endereço fora da lista recebe o skeleton na hora e o produto chega por streaming. O custo, com Cache Components, é que o redirect e o "não encontrado" dessas URLs saem com status 200 (com meta refresh ou `noindex`), e não 308 ou 404: o status já foi enviado quando a página decide. Os buscadores só conhecem as URLs canônicas (link canônico + JSON-LD), e um 308 de verdade exigiria consultar a API no `proxy` a cada requisição.
+- **Galeria**: as fotos ficam num trilho com `scroll-snap`, então o swipe no celular é nativo. As miniaturas são botões com `aria-current`, as setas (e Home/End) trocam de foto e "Foto 2 de 4" é anunciado. Só a primeira foto tem `preload` (LCP).
+- **Adicionar à sacola**: a lógica de toast saiu do botão do card para o hook `useAddToBag`, usado pelo "+" do card e pelo botão grande da PDP. Esgotado, o botão fica desabilitado e diz "Esgotado".
+- **Dados**: `minimumOrderQuantity` (18 no produto 83) é ignorado, porque a loja é varejo e o mínimo é 1 unidade. O e-mail dos avaliadores não entra no schema e nunca chega à página nem ao JSON-LD.
+- **SEO**: title com o nome do produto, description com nome, preço e descrição em até 160 caracteres, JSON-LD de `Product` (oferta em USD, disponibilidade, nota e reviews) e de `BreadcrumbList`, a mesma trilha visível na página. O JSON-LD escapa `<` para que um texto da API não feche o `<script>`.
+- **Nota média**: é a nota que a API dá ao produto (3,6 no produto 83), não a média das 3 reviews que ela devolve. A página e o JSON-LD mostram o mesmo número.
+
 ### Sacola
 
 - **Regras em funções puras** (`features/bag/model/bag.ts`): `addItem` junta linhas do mesmo produto, nunca passa do estoque e diz por que não adicionou (esgotado ou limite); `countItems` soma as unidades. São testadas sem React.
@@ -84,7 +102,7 @@ Colocar TanStack Query significaria duplicar o cache (prefetch no servidor + `Hy
 - **Busca com `<details>` nativo**: abre e funciona antes da hidratação e sem JavaScript. Com JS, o campo recebe foco, Esc fecha e devolve o foco ao botão, clicar fora fecha e a navegação também fecha. O envio usa `next/form` (navegação no cliente, com fallback de formulário GET).
 - **Footer "Assinatura"**: fundo invertido, todas as categorias, "Voltar ao topo" (que também leva o foco ao conteúdo) e o nome Acme gigante, que sobe ao entrar na tela. Sem JS ou com `prefers-reduced-motion`, ele fica estático.
 - **Categorias resilientes**: header e footer leem as categorias cacheadas da API. Se a API falhar, usam a allowlist local com os mesmos nomes, porque o shell aparece em todas as páginas e não pode cair junto.
-- **Direção visual escolhida em protótipos**: três variantes de vitrine, header e footer foram comparadas lado a lado antes de implementar. Os protótipos não entram no repositório.
+- **Direção visual escolhida em protótipos**: três variantes de vitrine, header, footer e página de produto foram comparadas lado a lado antes de implementar. Os protótipos não entram no repositório.
 
 ## Acessibilidade
 

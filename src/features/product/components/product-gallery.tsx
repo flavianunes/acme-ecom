@@ -1,0 +1,132 @@
+"use client";
+
+import { type KeyboardEvent, useEffect, useRef, useState } from "react";
+
+import { ProductImage } from "@/features/catalog/components/product-image";
+import { cn } from "@/lib/utils";
+
+const MAIN_SIZES = "(min-width: 1280px) 680px, (min-width: 768px) 50vw, 100vw";
+
+/**
+ * Main photo + thumbnails. The photos sit in a horizontal `scroll-snap` track,
+ * so they swipe natively on touch screens; the thumbnails scroll the track
+ * and the active photo follows whatever is actually on screen. Arrow keys
+ * (and Home/End) move between thumbnails. The current photo is announced as
+ * "Foto 2 de 4". With a single photo there are no thumbnails.
+ */
+export function ProductGallery({ title, images }: { title: string; images: string[] }) {
+  const count = images.length;
+  const [active, setActive] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (count < 2 || !track || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const index = slideRefs.current.indexOf(entry.target as HTMLDivElement);
+          if (index >= 0) setActive(index);
+        }
+      },
+      { root: track, threshold: 0.6 },
+    );
+    for (const slide of slideRefs.current) if (slide) observer.observe(slide);
+    return () => observer.disconnect();
+  }, [count]);
+
+  function goTo(index: number) {
+    // The track is `relative`, so `offsetLeft` is measured from its start.
+    const track = trackRef.current;
+    const slide = slideRefs.current[index];
+    setActive(index);
+    if (!track || !slide) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    track.scrollTo?.({ left: slide.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+  }
+
+  function onThumbKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const target = {
+      ArrowRight: (index + 1) % count,
+      ArrowLeft: (index - 1 + count) % count,
+      Home: 0,
+      End: count - 1,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    thumbRefs.current[target]?.focus();
+    goTo(target);
+  }
+
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <div
+        ref={trackRef}
+        role="region"
+        aria-label="Fotos do produto"
+        className="relative flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-3xl bg-muted [&::-webkit-scrollbar]:hidden"
+      >
+        {images.map((src, index) => (
+          <div
+            key={`${index}-${src}`}
+            ref={(element) => {
+              slideRefs.current[index] = element;
+            }}
+            className="relative aspect-square w-full shrink-0 snap-start"
+          >
+            <ProductImage
+              src={src}
+              alt={count > 1 ? `${title}, foto ${index + 1} de ${count}` : title}
+              fill
+              preload={index === 0}
+              sizes={MAIN_SIZES}
+              className="object-contain p-8 mix-blend-multiply md:p-12"
+            />
+          </div>
+        ))}
+      </div>
+
+      {count > 1 ? (
+        <>
+          <div className="grid grid-cols-4 gap-3">
+            {images.map((src, index) => (
+              <button
+                key={`${index}-${src}`}
+                ref={(element) => {
+                  thumbRefs.current[index] = element;
+                }}
+                type="button"
+                aria-label={`Foto ${index + 1} de ${count}`}
+                aria-current={index === active ? "true" : undefined}
+                tabIndex={index === active ? 0 : -1}
+                onClick={() => goTo(index)}
+                onKeyDown={(event) => onThumbKeyDown(event, index)}
+                className={cn(
+                  "relative aspect-square overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity] duration-150 ease-out",
+                  index === active
+                    ? "ring-2 ring-foreground"
+                    : "opacity-70 pointer-fine:hover:opacity-100",
+                )}
+              >
+                <ProductImage
+                  src={src}
+                  alt=""
+                  fill
+                  sizes="120px"
+                  className="object-contain p-2 mix-blend-multiply"
+                />
+              </button>
+            ))}
+          </div>
+          <p className="sr-only" aria-live="polite">
+            Foto {active + 1} de {count}
+          </p>
+        </>
+      ) : null}
+    </div>
+  );
+}

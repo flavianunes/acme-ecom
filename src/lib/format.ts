@@ -22,3 +22,14 @@ export function formatRating(value: number) {
 export function ratingLabel(value: number) {
   return `Avaliação ${formatRating(value)} de 5`;
 }
+
+const dateFormatter = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "long",
+  // API dates are UTC; a fixed zone keeps server and client output identical.
+  timeZone: "UTC",
+});
+
+/** "2025-04-30T09:41:02.053Z" → "30 de abril de 2025". */
+export function formatDate(iso: string) {
+  return dateFormatter.format(new Date(iso));
+}
