@@ -46,9 +46,14 @@ export function defaultSortFor(q: string): SortOption {
   return q ? "relevancia" : "mais-recentes";
 }
 
-/** Sort options to offer: relevance only makes sense with a search term. */
+/**
+ * Sort options to offer: relevance only makes sense with a search term, and
+ * then it comes first (it is the default).
+ */
 export function sortOptionsFor(q: string) {
-  return SORT_OPTIONS.filter((option) => q || option.value !== "relevancia");
+  const others = SORT_OPTIONS.filter((option) => option.value !== "relevancia");
+  const relevance = SORT_OPTIONS.filter((option) => option.value === "relevancia");
+  return q ? [...relevance, ...others] : others;
 }
 
 /** Storefront URL parameter names (in Portuguese, like the routes). */
