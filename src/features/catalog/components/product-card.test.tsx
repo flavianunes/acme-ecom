@@ -1,0 +1,87 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { axe } from "@/test/axe";
+import { makeProduct } from "@/test/fixtures/products";
+
+import { ProductCard } from "./product-card";
+import { ProductPrice } from "./product-price";
+
+const shirt = makeProduct({ id: 83 });
+
+describe("ProductCard", () => {
+  it("links the product name to the canonical product page", () => {
+    render(<ProductCard product={shirt} />);
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Blue & Black Check Shirt" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Blue & Black Check Shirt" }),
+    ).toHaveAttribute("href", "/produto/blue-black-check-shirt-83-men-fas-blu-083");
+  });
+
+  it("reads as name, price, original price, discount and rating, without duplicates", () => {
+    const { container } = render(<ProductCard product={shirt} />);
+
+    // The image is decorative and the "15% off" badge is visual only.
+    expect(container.querySelector("img")).toHaveAttribute("alt", "");
+    expect(screen.getByText("15% off")).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("Avaliação 3,6 de 5")).toHaveClass("sr-only");
+    expect(container.textContent).toContain("Preço original:");
+    expect(container.textContent).toContain("15% de desconto");
+  });
+
+  it("shows sold-out products as such, without the discount badge", () => {
+    render(
+      <ProductCard product={makeProduct({ availability: "out-of-stock", stock: 0 })} />,
+    );
+
+    expect(screen.getByText(/Esgotado/)).toBeInTheDocument();
+    expect(screen.queryByText("15% off")).not.toBeInTheDocument();
+  });
+
+  it("uses a larger title for the lead tile", () => {
+    render(<ProductCard product={shirt} lead />);
+
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass("text-2xl");
+  });
+
+  it("has no detectable accessibility violations", async () => {
+    const { container } = render(
+      <ul>
+        <li>
+          <ProductCard product={shirt} lead preload />
+        </li>
+      </ul>,
+    );
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("ProductPrice", () => {
+  const normalize = (value: string | null) => value?.replace(/\s/g, " ");
+
+  it("shows the sale price, the struck original price and the discount", () => {
+    const { container } = render(<ProductPrice product={shirt} />);
+
+    expect(normalize(container.querySelector("s")?.textContent ?? null)).toBe(
+      "US$ 35,43",
+    );
+    expect(normalize(container.textContent)).toBe(
+      "US$ 29,99Preço original: US$ 35,43, 15% de desconto",
+    );
+  });
+
+  it("shows only the price without a discount", () => {
+    const { container } = render(
+      <ProductPrice
+        product={{ price: 29.99, originalPrice: null, discountPercent: 0 }}
+      />,
+    );
+
+    expect(container.querySelector("s")).toBeNull();
+    expect(normalize(container.textContent)).toBe("US$ 29,99");
+  });
+});
