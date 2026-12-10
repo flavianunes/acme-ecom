@@ -52,4 +52,8 @@ Antes de criar ou alterar UI, leia o [`DESIGN.md`](DESIGN.md).
   Por quê (inferido): a direção visual é escolhida vendo as opções lado a lado, antes do código, e cada passada (movimento, pior caso de dados, revisão de animação, registro de gosto) parte de uma base já corrigida.
   <!-- 2026-12-10: "crie protótipo da vitrine antes de seguir para as proximas PRs"; "tbm faça sugestoes pra navbar e footer"; "especifique pra usar o comando da skill como primeiro passo" -->
 
+- **O código não cita o nome da variante escolhida no protótipo (ex.: "Clássica", "Editorial", "Marca").** Comentários e JSDoc descrevem o layout em si, por exemplo: "galeria e coluna de compra lado a lado a partir do `md`, empilhadas no celular". O nome da variante só aparece no PR, como registro da escolha.
+  Por quê: o nome só existe no seletor do protótipo, que é apagado depois da escolha. Quem lê o código não sabe o que é "Clássica".
+  <!-- 2026-12-10: "remova referencias ao layout escolhido (Classica, etc) dos comentários dentro do código. quem ver esse projeto, nao vai saber oq é Classica." -->
+
 - **Planos de cada etapa ficam em `plans/` (fora do git).** Leia o plano da etapa antes de começar.
