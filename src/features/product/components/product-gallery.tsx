@@ -13,6 +13,12 @@ const MAIN_SIZES = "(min-width: 1280px) 680px, (min-width: 768px) 50vw, 100vw";
  * and the active photo follows whatever is actually on screen. Arrow keys
  * (and Home/End) move between thumbnails. The current photo is announced as
  * "Foto 2 de 4". With a single photo there are no thumbnails.
+ *
+ * Motion: a thumbnail click slides the track to the photo (spatial: you see
+ * which way it went). Keyboard changes jump instantly, as does everything
+ * under `prefers-reduced-motion`. While a slide is in flight, the photos it
+ * passes over do not take over the current state (no flicker, no extra
+ * announcements); touching or scrolling the track hands control back.
  */
 export function ProductGallery({ title, images }: { title: string; images: string[] }) {
   const count = images.length;
@@ -20,6 +26,8 @@ export function ProductGallery({ title, images }: { title: string; images: strin
   const trackRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
   const thumbRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  /** Photo a programmatic scroll is heading to; `null` when the user drives. */
+  const targetRef = useRef<number | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -30,23 +38,40 @@ export function ProductGallery({ title, images }: { title: string; images: strin
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const index = slideRefs.current.indexOf(entry.target as HTMLDivElement);
-          if (index >= 0) setActive(index);
+          if (index < 0) continue;
+          if (targetRef.current !== null) {
+            if (index !== targetRef.current) continue;
+            targetRef.current = null;
+          }
+          setActive(index);
         }
       },
       { root: track, threshold: 0.6 },
     );
     for (const slide of slideRefs.current) if (slide) observer.observe(slide);
-    return () => observer.disconnect();
+
+    const handBack = () => {
+      targetRef.current = null;
+    };
+    track.addEventListener("pointerdown", handBack);
+    track.addEventListener("wheel", handBack, { passive: true });
+    return () => {
+      observer.disconnect();
+      track.removeEventListener("pointerdown", handBack);
+      track.removeEventListener("wheel", handBack);
+    };
   }, [count]);
 
-  function goTo(index: number) {
+  function goTo(index: number, { animate }: { animate: boolean }) {
     // The track is `relative`, so `offsetLeft` is measured from its start.
     const track = trackRef.current;
     const slide = slideRefs.current[index];
     setActive(index);
     if (!track || !slide) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    track.scrollTo?.({ left: slide.offsetLeft, behavior: reduce ? "auto" : "smooth" });
+    const smooth = animate && !reduce;
+    targetRef.current = smooth && index !== active ? index : null;
+    track.scrollTo?.({ left: slide.offsetLeft, behavior: smooth ? "smooth" : "instant" });
   }
 
   function onThumbKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -59,7 +84,7 @@ export function ProductGallery({ title, images }: { title: string; images: strin
     if (target === undefined) return;
     event.preventDefault();
     thumbRefs.current[target]?.focus();
-    goTo(target);
+    goTo(target, { animate: false });
   }
 
   return (
@@ -103,10 +128,10 @@ export function ProductGallery({ title, images }: { title: string; images: strin
                 aria-label={`Foto ${index + 1} de ${count}`}
                 aria-current={index === active ? "true" : undefined}
                 tabIndex={index === active ? 0 : -1}
-                onClick={() => goTo(index)}
+                onClick={() => goTo(index, { animate: true })}
                 onKeyDown={(event) => onThumbKeyDown(event, index)}
                 className={cn(
-                  "relative aspect-square overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity] duration-150 ease-out",
+                  "relative aspect-square overflow-hidden rounded-2xl bg-muted ring-offset-2 ring-offset-background transition-[box-shadow,opacity,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100",
                   index === active
                     ? "ring-2 ring-foreground"
                     : "opacity-70 pointer-fine:hover:opacity-100",

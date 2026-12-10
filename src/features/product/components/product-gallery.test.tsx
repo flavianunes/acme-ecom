@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { axe } from "@/test/axe";
 
@@ -70,6 +70,58 @@ describe("ProductGallery", () => {
     await user.tab();
     await user.tab();
     expect(screen.getByRole("button", { name: "Depois" })).toHaveFocus();
+  });
+
+  describe("motion", () => {
+    const scrollTo = vi.fn();
+    const original = Element.prototype.scrollTo;
+    const originalMatchMedia = window.matchMedia;
+
+    afterEach(() => {
+      Element.prototype.scrollTo = original;
+      window.matchMedia = originalMatchMedia;
+      scrollTo.mockReset();
+    });
+
+    function setup(reducedMotion = false) {
+      Element.prototype.scrollTo = scrollTo;
+      window.matchMedia = vi.fn().mockReturnValue({ matches: reducedMotion });
+      return userEvent.setup();
+    }
+
+    it("slides to the photo on a thumbnail click", async () => {
+      const user = setup();
+      render(<ProductGallery title={title} images={images} />);
+
+      await user.click(thumb(3));
+
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ behavior: "smooth" }),
+      );
+    });
+
+    it("jumps instantly when the change comes from the keyboard", async () => {
+      const user = setup();
+      render(<ProductGallery title={title} images={images} />);
+
+      await user.tab();
+      await user.keyboard("{ArrowRight}");
+
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ behavior: "instant" }),
+      );
+    });
+
+    it("jumps instantly with reduced motion", async () => {
+      const user = setup(true);
+      render(<ProductGallery title={title} images={images} />);
+
+      await user.click(thumb(2));
+
+      expect(scrollTo).toHaveBeenLastCalledWith(
+        expect.objectContaining({ behavior: "instant" }),
+      );
+    });
   });
 
   it("hides the thumbnails and the counter with a single photo", () => {
