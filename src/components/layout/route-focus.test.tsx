@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { setFocusIntent } from "./focus-intent";
 import { RouteFocus } from "./route-focus";
 import { MAIN_CONTENT_ID } from "./skip-link";
 
@@ -67,5 +68,27 @@ describe("RouteFocus", () => {
     rerender(<Page />);
 
     expect(screen.getByRole("main")).toHaveFocus();
+  });
+
+  it("focuses the element a control asked for instead of the h1", () => {
+    const { rerender } = render(<Page title="Produtos" />);
+
+    setFocusIntent("button");
+    navigation.search = "pagina=2";
+    rerender(<Page title="Produtos" />);
+
+    expect(screen.getByRole("button", { name: "Storefront control" })).toHaveFocus();
+  });
+
+  it("keeps focus where it is when a control asks for it", () => {
+    const { rerender } = render(<Page title="Produtos" />);
+    const control = screen.getByRole("button", { name: "Storefront control" });
+    control.focus();
+
+    setFocusIntent(null);
+    navigation.search = "ordem=menor-preco";
+    rerender(<Page title="Produtos" />);
+
+    expect(control).toHaveFocus();
   });
 });
