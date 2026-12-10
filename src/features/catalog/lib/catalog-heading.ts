@@ -26,7 +26,14 @@ export function describeCatalog(
   return { eyebrow: "Coleção Acme", title: "Novidades", metaTitle: "Novidades" };
 }
 
-/** "1 produto" / "49 produtos". */
+const countFormatter = new Intl.NumberFormat("pt-BR");
+
+/** Formats a count for Brazilian Portuguese: 1284 → "1.284". */
+export function formatCount(value: number) {
+  return countFormatter.format(value);
+}
+
+/** "1 produto" / "1.284 produtos". */
 export function productCountLabel(total: number) {
-  return `${total} ${total === 1 ? "produto" : "produtos"}`;
+  return `${formatCount(total)} ${total === 1 ? "produto" : "produtos"}`;
 }

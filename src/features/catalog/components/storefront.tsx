@@ -1,5 +1,7 @@
+import { cn } from "@/lib/utils";
+
 import type { Category, CatalogPage, CatalogQuery } from "../model/product";
-import { describeCatalog, productCountLabel } from "../lib/catalog-heading";
+import { describeCatalog, formatCount, productCountLabel } from "../lib/catalog-heading";
 import { visibleCount } from "../lib/query-catalog";
 import { catalogHref, updateCatalogParams } from "../lib/search-params";
 import { CatalogEmpty } from "./catalog-empty";
@@ -19,7 +21,7 @@ type StorefrontViewProps = {
 function resultsLabel({ items, total }: CatalogPage) {
   if (total === 0) return "Nenhum produto encontrado";
   return items.length < total
-    ? `Mostrando ${items.length} de ${productCountLabel(total)}`
+    ? `Mostrando ${formatCount(items.length)} de ${productCountLabel(total)}`
     : productCountLabel(total);
 }
 
@@ -27,6 +29,9 @@ export function StorefrontView({ query, page, categories, search }: StorefrontVi
   const heading = describeCatalog(query, categories);
   const isNovidades = !query.q && !query.category;
   const listKey = [query.category, query.sort, query.q].join("|");
+  // A long search term (up to 100 characters, often a pasted URL) would fill
+  // the screen at display size; it steps down instead.
+  const longTitle = heading.title.length > 24;
 
   return (
     <CatalogTransitionProvider>
@@ -36,7 +41,12 @@ export function StorefrontView({ query, page, categories, search }: StorefrontVi
             <p className="text-sm font-medium tracking-widest text-muted-foreground uppercase">
               {heading.eyebrow}
             </p>
-            <h1 className="text-4xl font-extrabold tracking-tight text-balance break-words md:text-6xl">
+            <h1
+              className={cn(
+                "font-extrabold tracking-tight text-balance wrap-anywhere",
+                longTitle ? "text-2xl md:text-4xl" : "text-4xl md:text-6xl",
+              )}
+            >
               {heading.title}
             </h1>
             <p className="text-sm text-muted-foreground">

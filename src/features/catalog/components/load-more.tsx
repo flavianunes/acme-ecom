@@ -10,7 +10,10 @@ import { productItemSelector } from "./product-item-selector";
 function PendingIcon() {
   const { pending } = useLinkStatus();
   return pending ? (
-    <Loader2Icon aria-hidden="true" className="size-4 animate-spin" />
+    <Loader2Icon
+      aria-hidden="true"
+      className="size-4 animate-spin [animation-duration:700ms]"
+    />
   ) : null;
 }
 
@@ -25,7 +28,7 @@ export function LoadMore({ href, nextIndex }: { href: string; nextIndex: number 
       href={href}
       scroll={false}
       onClick={() => setFocusIntent(productItemSelector(nextIndex))}
-      className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground transition-transform duration-150 ease-out active:scale-[0.97]"
+      className="inline-flex h-12 items-center gap-2 rounded-full bg-primary px-8 text-sm font-semibold text-primary-foreground transition-[scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100"
     >
       Ver mais produtos
       <PendingIcon />

@@ -53,22 +53,22 @@ export function AddToBagButton({
         }
       }}
       className={cn(
-        "relative z-10 grid size-11 shrink-0 place-items-center rounded-full border bg-background transition-[background-color,transform] duration-150 ease-out hover:bg-muted active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40",
+        "relative z-10 grid size-11 shrink-0 place-items-center rounded-full border bg-background transition-[background-color,scale] duration-150 ease-out hover:bg-muted active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 motion-reduce:active:scale-100",
         className,
       )}
     >
       <PlusIcon
         aria-hidden="true"
         className={cn(
-          "col-start-1 row-start-1 size-5 transition-[opacity,scale] duration-150 ease-out",
-          confirmed ? "scale-50 opacity-0" : "scale-100 opacity-100",
+          "col-start-1 row-start-1 size-5 transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:scale-100",
+          confirmed ? "scale-50 opacity-0 blur-[2px]" : "scale-100 opacity-100",
         )}
       />
       <CheckIcon
         aria-hidden="true"
         className={cn(
-          "col-start-1 row-start-1 size-5 transition-[opacity,scale] duration-150 ease-out",
-          confirmed ? "scale-100 opacity-100" : "scale-50 opacity-0",
+          "col-start-1 row-start-1 size-5 transition-[opacity,scale,filter] duration-150 ease-out motion-reduce:scale-100",
+          confirmed ? "scale-100 opacity-100" : "scale-50 opacity-0 blur-[2px]",
         )}
       />
     </button>

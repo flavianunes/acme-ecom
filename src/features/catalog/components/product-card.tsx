@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 
 import { AddToBagButton } from "@/features/bag/components/add-to-bag-button";
@@ -6,6 +5,7 @@ import { buildProductPath } from "@/features/product/lib/product-url";
 import { cn } from "@/lib/utils";
 
 import type { ProductSummary } from "../model/product";
+import { ProductImage } from "./product-image";
 import { ProductPrice } from "./product-price";
 import { ProductRating } from "./product-rating";
 
@@ -43,14 +43,14 @@ export function ProductCard({
           lead && "md:aspect-auto md:min-h-80 md:flex-1",
         )}
       >
-        <Image
+        <ProductImage
           src={product.image}
           alt=""
           fill
           preload={preload}
           sizes={lead ? SIZES.lead : SIZES.regular}
           className={cn(
-            "object-contain mix-blend-multiply transition-transform duration-500 ease-out [@media(hover:hover)]:group-hover:scale-[1.02]",
+            "object-contain mix-blend-multiply transition-[scale] duration-200 ease-[ease] motion-safe:pointer-fine:group-hover:scale-[1.02]",
             lead ? "p-10" : "p-6",
             soldOut && "opacity-50",
           )}
@@ -67,8 +67,14 @@ export function ProductCard({
 
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
+          {/* Small cards clamp at two lines so rows stay aligned; the full name
+              is still the link text (read by screen readers) and the tooltip. */}
           <h2
-            className={cn("font-semibold", lead ? "text-2xl tracking-tight" : "text-sm")}
+            title={lead ? undefined : product.title}
+            className={cn(
+              "font-semibold",
+              lead ? "text-2xl tracking-tight" : "line-clamp-2 text-sm",
+            )}
           >
             <Link
               href={buildProductPath(product)}

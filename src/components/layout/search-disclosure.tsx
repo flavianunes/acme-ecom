@@ -24,6 +24,7 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const details = detailsRef.current;
@@ -35,7 +36,30 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
       if (returnFocus) summaryRef.current?.focus();
     };
     const onToggle = () => {
-      if (details.open) inputRef.current?.focus();
+      if (!details.open) return;
+      inputRef.current?.focus();
+      // `@starting-style` does not fire for <details> content (it is hidden
+      // with content-visibility, not display:none), so the entrance runs on
+      // WAAPI. Reduced motion keeps only the fade.
+      const reduceMotion = window.matchMedia?.(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      panelRef.current?.animate?.(
+        reduceMotion
+          ? [{ opacity: 0 }, { opacity: 1 }]
+          : [
+              { opacity: 0, translate: "0 -0.25rem" },
+              { opacity: 1, translate: "0 0" },
+            ],
+        {
+          duration: 200,
+          // The --ease-out token from globals.css (WAAPI cannot read var()).
+          easing:
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--ease-out")
+              .trim() || "ease-out",
+        },
+      );
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && details.open) {
@@ -66,17 +90,20 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
     <details ref={detailsRef} className="group">
       <summary
         ref={summaryRef}
-        className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-full px-3 text-sm font-medium transition-[background-color,transform] duration-150 ease-out select-none hover:bg-muted active:scale-[0.97] [&::-webkit-details-marker]:hidden"
+        className="inline-flex h-11 cursor-pointer list-none items-center gap-2 rounded-full px-3 text-sm font-medium transition-[background-color,scale] duration-150 ease-out select-none hover:bg-muted active:scale-[0.97] motion-reduce:active:scale-100 [&::-webkit-details-marker]:hidden"
       >
         <SearchIcon aria-hidden="true" className="size-5 group-open:hidden" />
         <XIcon aria-hidden="true" className="hidden size-5 group-open:block" />
-        <span className="sr-only sm:not-sr-only">
+        <span className="sr-only md:not-sr-only">
           <span className="group-open:hidden">Buscar</span>
           <span className="hidden group-open:inline">Fechar busca</span>
         </span>
       </summary>
 
-      <div className="absolute inset-x-0 top-full border-b bg-background shadow-lg shadow-black/5 transition-[opacity,translate] duration-200 ease-out starting:-translate-y-1 starting:opacity-0">
+      <div
+        ref={panelRef}
+        className="absolute inset-x-0 top-full border-b bg-background shadow-lg shadow-black/5"
+      >
         <Form
           action="/"
           role="search"
@@ -100,7 +127,7 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
           />
           <button
             type="submit"
-            className="h-11 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-transform duration-150 ease-out active:scale-[0.97]"
+            className="h-11 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground transition-[scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100"
           >
             Buscar
           </button>

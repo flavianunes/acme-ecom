@@ -1,18 +1,32 @@
 /*
  * Staggered entrance, only after client navigations (never on the first
  * paint, so it does not delay LCP): the whole grid when filter or sort
- * change, only the added products after "Ver mais". 30ms between items,
- * at most 8 steps; the global reduced-motion rule turns it off.
+ * change, only the added products after "Ver mais". The delays decelerate
+ * (about 47ms between the first items down to a few ms, 200ms in total) so the
+ * group reads as one entrance. With reduced motion it is a plain fade.
  */
 .grid[data-animate="all"] > li,
 .grid[data-animate="new"] > li[data-new] {
-  animation: enter 200ms ease-out both;
-  animation-delay: calc(min(var(--stagger, 0), 8) * 30ms);
+  animation: enter 200ms var(--ease-out) both;
+  animation-delay: var(--enter-delay, 0ms);
 }
 
 @keyframes enter {
   from {
     opacity: 0;
     translate: 0 0.5rem;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid[data-animate="all"] > li,
+  .grid[data-animate="new"] > li[data-new] {
+    animation-name: fade;
   }
 }

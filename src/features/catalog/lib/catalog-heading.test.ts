@@ -43,4 +43,8 @@ describe("productCountLabel", () => {
     expect(productCountLabel(1)).toBe("1 produto");
     expect(productCountLabel(49)).toBe("49 produtos");
   });
+
+  it("uses the Brazilian thousands separator", () => {
+    expect(productCountLabel(1284)).toBe("1.284 produtos");
+  });
 });
