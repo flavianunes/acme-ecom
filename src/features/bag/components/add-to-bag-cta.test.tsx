@@ -17,6 +17,7 @@ const shirt: BagProduct = {
   slug: "blue-black-check-shirt",
   title: "Blue & Black Check Shirt",
   price: 29.99,
+  originalPrice: 35.43,
   image:
     "https://cdn.dummyjson.com/product-images/mens-shirts/blue-&-black-check-shirt/1.webp",
   stock: 38,

@@ -17,6 +17,7 @@ const dress: BagProduct = {
   slug: "dress-pea",
   title: "Dress Pea",
   price: 49.99,
+  originalPrice: 60.73,
   image: "https://cdn.dummyjson.com/product-images/womens-dresses/dress-pea/1.webp",
   stock: 2,
 };
