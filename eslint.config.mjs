@@ -14,6 +14,8 @@ const accented = "/[À-ÿ]/";
 const englishTestTitles = [
   `CallExpression[callee.name=/^(it|describe|test)$/][arguments.0.value=${accented}]`,
   `CallExpression[callee.callee.property.name='each'][arguments.0.value=${accented}]`,
+  // Playwright: test.describe, test.fixme, test.step...
+  `CallExpression[callee.object.name='test'][arguments.0.value=${accented}]`,
 ].map((selector) => ({
   selector,
   message: "Test names are written in English; only UI text is pt-BR (AGENTS.md).",
@@ -59,7 +61,7 @@ const eslintConfig = defineConfig([
     // AGENTS.md › file language: test names are in English. Catches accented
     // (Portuguese) titles; unaccented ones still depend on review. Repeats the
     // cursor selector because a later block replaces the rule's options.
-    files: ["**/*.test.{ts,tsx}"],
+    files: ["**/*.test.{ts,tsx}", "e2e/**/*.spec.ts"],
     rules: {
       "no-restricted-syntax": ["error", noDefaultCursor, ...englishTestTitles],
     },
@@ -72,6 +74,7 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "playwright-report/**",
     "test-results/**",
+    "blob-report/**",
     "reports/**",
     "next-env.d.ts",
   ]),
