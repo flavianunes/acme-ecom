@@ -30,11 +30,17 @@ type BagState = {
    * quota): the bag keeps working in memory for this session only.
    */
   persistenceAvailable: boolean;
+  /**
+   * What the last reconciliation with the catalog changed, for the bag page
+   * notice. Session state: not persisted. Removing a line drops its changes.
+   */
+  changes: BagChange[];
   add: (product: BagProduct, quantity?: number) => AddResult;
   remove: (productId: number) => void;
   setQuantity: (productId: number, quantity: number) => UpdateQuantityResult;
   clear: () => void;
   reconcile: (catalog: CatalogSnapshot) => BagChange[];
+  dismissChanges: () => void;
 };
 
 /** The server has no localStorage; the bag only exists in the browser. */
@@ -74,23 +80,29 @@ export const useBagStore = create<BagState>()(
     (set, get) => ({
       items: [],
       persistenceAvailable: true,
+      changes: [],
       add: (product, quantity = 1) => {
         const result = addItem(get().items, product, quantity);
         if (result.added > 0) set({ items: result.items });
         return result;
       },
-      remove: (productId) => set({ items: removeItem(get().items, productId) }),
+      remove: (productId) =>
+        set({
+          items: removeItem(get().items, productId),
+          changes: get().changes.filter((change) => change.productId !== productId),
+        }),
       setQuantity: (productId, quantity) => {
         const result = updateQuantity(get().items, productId, quantity);
         set({ items: result.items });
         return result;
       },
-      clear: () => set({ items: clearBag() }),
+      clear: () => set({ items: clearBag(), changes: [] }),
       reconcile: (catalog) => {
         const { items, changes } = reconcileBag(get().items, catalog);
-        set({ items });
+        set({ items, changes });
         return changes;
       },
+      dismissChanges: () => set({ changes: [] }),
     }),
     {
       name: BAG_STORAGE_KEY,

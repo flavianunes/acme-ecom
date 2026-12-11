@@ -1,0 +1,60 @@
+import Link from "next/link";
+
+import { formatCents } from "../lib/bag-copy";
+import {
+  type BagItem,
+  countSubtotalItems,
+  getSavingsCents,
+  getSubtotalCents,
+} from "../model/bag";
+
+const TITLE_ID = "bag-summary-title";
+
+/**
+ * Item count, subtotal and savings, from the lines that can be bought (sold-out
+ * and unavailable lines are left out). There is no checkout button: checkout
+ * is out of scope.
+ */
+export function BagSummary({ items }: { items: readonly BagItem[] }) {
+  const savingsCents = getSavingsCents(items);
+
+  return (
+    <section
+      aria-labelledby={TITLE_ID}
+      className="flex flex-col gap-6 rounded-3xl bg-muted p-6 md:p-8 lg:sticky lg:top-24"
+    >
+      <h2 id={TITLE_ID} className="text-xl font-extrabold tracking-tight">
+        Resumo
+      </h2>
+      <dl className="flex flex-col gap-3">
+        <div className="flex items-baseline justify-between gap-4">
+          <dt className="text-muted-foreground">Itens no subtotal</dt>
+          <dd className="tabular-nums">{countSubtotalItems(items)}</dd>
+        </div>
+        {savingsCents > 0 ? (
+          <div className="flex items-baseline justify-between gap-4">
+            <dt className="text-muted-foreground">Você economiza</dt>
+            <dd className="font-medium text-emerald-700 tabular-nums">
+              {formatCents(savingsCents)}
+            </dd>
+          </div>
+        ) : null}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 border-t border-foreground/10 pt-4">
+          <dt className="font-semibold">Subtotal</dt>
+          <dd className="text-2xl font-extrabold tracking-tight tabular-nums">
+            {formatCents(getSubtotalCents(items))}
+          </dd>
+        </div>
+      </dl>
+      <p className="text-sm text-muted-foreground">
+        Frete e pagamento são calculados no checkout.
+      </p>
+      <Link
+        href="/"
+        className="inline-flex h-12 items-center justify-center rounded-full border border-foreground/15 bg-background px-6 font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-background/70 active:scale-[0.97] motion-reduce:active:scale-100"
+      >
+        Continuar comprando
+      </Link>
+    </section>
+  );
+}

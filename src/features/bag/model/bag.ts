@@ -156,11 +156,18 @@ function billable(items: readonly BagItem[]) {
   return items.filter((item) => item.status === "available");
 }
 
+/** Units that count towards the subtotal (the summary's item count). */
+export function countSubtotalItems(items: readonly BagItem[]) {
+  return countItems(billable(items));
+}
+
+/** Unit price times quantity, in whole cents. */
+export function getLineTotalCents(item: Pick<BagItem, "price" | "quantity">) {
+  return toCents(item.price) * item.quantity;
+}
+
 export function getSubtotalCents(items: readonly BagItem[]) {
-  return billable(items).reduce(
-    (total, item) => total + toCents(item.price) * item.quantity,
-    0,
-  );
+  return billable(items).reduce((total, item) => total + getLineTotalCents(item), 0);
 }
 
 /** "Você economiza": what the discounts take off the original prices. */
