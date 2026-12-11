@@ -49,6 +49,7 @@ describe("ProductGallery", () => {
     render(<ProductGallery title={title} images={images} />);
 
     await user.tab();
+    await user.tab();
     expect(thumb(1)).toHaveFocus();
 
     await user.keyboard("{ArrowRight}");
@@ -64,7 +65,7 @@ describe("ProductGallery", () => {
     expect(thumb(4)).toHaveAttribute("aria-current", "true");
   });
 
-  it("is a single tab stop: only the current thumbnail is in the tab order", async () => {
+  it("has two tab stops: the scrollable photo track and the current thumbnail", async () => {
     const user = userEvent.setup();
     render(
       <>
@@ -74,6 +75,9 @@ describe("ProductGallery", () => {
     );
 
     await user.tab();
+    expect(screen.getByRole("region", { name: "Fotos do produto" })).toHaveFocus();
+    await user.tab();
+    expect(thumb(1)).toHaveFocus();
     await user.tab();
     expect(screen.getByRole("button", { name: "Depois" })).toHaveFocus();
   });
@@ -115,6 +119,7 @@ describe("ProductGallery", () => {
       render(<ProductGallery title={title} images={images} />);
 
       await user.tab();
+      await user.tab();
       await user.keyboard("{ArrowRight}");
 
       expect(scrollTo).toHaveBeenLastCalledWith(
@@ -142,6 +147,10 @@ describe("ProductGallery", () => {
     expect(screen.getByRole("img", { name: title })).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.queryByText(/Foto 1 de/)).not.toBeInTheDocument();
+    // Nothing to scroll, so the track stays out of the tab order.
+    expect(screen.getByRole("region", { name: "Fotos do produto" })).not.toHaveAttribute(
+      "tabindex",
+    );
   });
 
   it("has no detectable accessibility violations", async () => {
