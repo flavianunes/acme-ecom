@@ -51,9 +51,10 @@ export function BagEmpty({
             Novidades
           </h2>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6">
-            {newArrivals.map((product) => (
+            {newArrivals.map((product, index) => (
               <li key={product.id}>
-                <ProductCard product={product} headingLevel="h3" />
+                {/* The first photo is the largest thing on an empty bag. */}
+                <ProductCard product={product} headingLevel="h3" preload={index === 0} />
               </li>
             ))}
           </ul>

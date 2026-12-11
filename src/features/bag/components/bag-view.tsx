@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import type { ProductSummary } from "@/features/catalog/model/product";
+import { formatCount } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { type BagItem, type CatalogSnapshot, countItems } from "../model/bag";
@@ -76,7 +77,7 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
   function changeQuantity(item: BagItem, quantity: number) {
     const result = setQuantity(item.productId, quantity);
     if (result.quantity !== item.quantity) {
-      setAnnouncement(`Quantidade de ${item.title}: ${result.quantity}`);
+      setAnnouncement(`Quantidade de ${item.title}: ${formatCount(result.quantity)}`);
     }
   }
 

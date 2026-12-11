@@ -1,16 +1,21 @@
 "use client";
 
 import { InfoIcon, XIcon } from "lucide-react";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { describeChange } from "../lib/bag-copy";
 import type { BagChange } from "../model/bag";
+
+/** Changes listed before "Mostrar todas" (a bag left for weeks can have dozens). */
+export const INITIAL_CHANGES = 3;
 
 /**
  * What reconciliation with the catalog changed (price, quantity cut to the
  * stock, sold out, left the catalog). The status region stays in the page even
  * when empty, so screen readers announce the changes when they arrive.
- * `onDismiss` receives the panel, which the page fades out in place.
+ * Only the first few are listed (and announced) at first; the button reveals
+ * the rest and moves focus to the first new one. `onDismiss` receives the
+ * panel, which the page fades out in place.
  */
 export function BagChangesNotice({
   changes,
@@ -20,6 +25,18 @@ export function BagChangesNotice({
   onDismiss: (panel: HTMLElement) => void;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const firstNewRef = useRef<HTMLLIElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  // A new set of changes starts collapsed again.
+  if (expanded && changes.length === 0) setExpanded(false);
+  // Hiding a single change behind a button would cost more than showing it.
+  const collapsed = !expanded && changes.length > INITIAL_CHANGES + 1;
+  const shown = collapsed ? changes.slice(0, INITIAL_CHANGES) : changes;
+  const hidden = changes.length - shown.length;
+
+  useEffect(() => {
+    if (expanded) firstNewRef.current?.focus();
+  }, [expanded]);
 
   return (
     <div role="status">
@@ -32,12 +49,25 @@ export function BagChangesNotice({
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <p className="font-semibold">Sua sacola foi atualizada</p>
             <ul className="flex flex-col gap-1 text-sm break-words text-muted-foreground">
-              {changes.map((change) => (
-                <li key={`${change.type}-${change.productId}`}>
+              {shown.map((change, index) => (
+                <li
+                  key={`${change.type}-${change.productId}`}
+                  ref={index === INITIAL_CHANGES ? firstNewRef : undefined}
+                  tabIndex={index === INITIAL_CHANGES ? -1 : undefined}
+                >
                   {describeChange(change)}
                 </li>
               ))}
             </ul>
+            {hidden > 0 ? (
+              <button
+                type="button"
+                onClick={() => setExpanded(true)}
+                className="-ml-3 min-h-11 w-fit rounded-full px-3 text-left text-sm font-medium underline underline-offset-4 transition-colors duration-150 ease-[ease] hover:text-muted-foreground"
+              >
+                Mostrar todas as {changes.length} mudanças
+              </button>
+            ) : null}
           </div>
           <button
             type="button"

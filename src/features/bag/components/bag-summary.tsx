@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { formatCount } from "@/lib/format";
+
 import { formatCents } from "../lib/bag-copy";
 import {
   type BagItem,
@@ -13,10 +15,12 @@ const TITLE_ID = "bag-summary-title";
 /**
  * Item count, subtotal and savings, from the lines that can be bought (sold-out
  * and unavailable lines are left out). There is no checkout button: checkout
- * is out of scope.
+ * is out of scope. When every line is sold out or unavailable, it says so
+ * instead of leaving a bare US$ 0,00.
  */
 export function BagSummary({ items }: { items: readonly BagItem[] }) {
   const savingsCents = getSavingsCents(items);
+  const billableCount = countSubtotalItems(items);
 
   return (
     <section
@@ -30,7 +34,7 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
       <dl className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-muted-foreground">Itens no subtotal</dt>
-          <dd className="tabular-nums">{countSubtotalItems(items)}</dd>
+          <dd className="tabular-nums">{formatCount(billableCount)}</dd>
         </div>
         {savingsCents > 0 ? (
           <div className="flex items-baseline justify-between gap-4">
@@ -47,6 +51,11 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
           </dd>
         </div>
       </dl>
+      {items.length > 0 && billableCount === 0 ? (
+        <p className="text-sm font-semibold">
+          Nenhum item da sacola está disponível no momento.
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground">
         Frete e pagamento são calculados no checkout.
       </p>

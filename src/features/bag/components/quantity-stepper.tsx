@@ -2,6 +2,7 @@
 
 import { MinusIcon, PlusIcon } from "lucide-react";
 
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const STEP_BUTTON =
@@ -57,7 +58,7 @@ export function QuantityStepper({
           <MinusIcon aria-hidden="true" className="size-4" />
         </button>
         <span className="min-w-8 text-center font-semibold tabular-nums">
-          {disabled ? 0 : quantity}
+          {disabled ? 0 : formatCount(quantity)}
         </span>
         <button
           type="button"
@@ -73,7 +74,9 @@ export function QuantityStepper({
         </button>
       </div>
       {!disabled && atMax ? (
-        <p className="text-xs text-muted-foreground">Máximo disponível: {stock}</p>
+        <p className="text-xs text-muted-foreground">
+          Máximo disponível: {formatCount(stock)}
+        </p>
       ) : null}
     </div>
   );
