@@ -43,7 +43,7 @@ export function BagLineItem({ item, onQuantityChange, onRemove }: BagLineItemPro
   const href = buildProductPath({ slug: item.slug, id: item.productId, sku: item.sku });
 
   return (
-    <li className="flex gap-4 py-6 md:gap-6">
+    <li data-bag-shift className="flex gap-4 py-6 md:gap-6">
       {/* The name below is the line's link; this one only widens the click target. */}
       <Link
         href={href}
@@ -90,7 +90,7 @@ export function BagLineItem({ item, onQuantityChange, onRemove }: BagLineItemPro
             type="button"
             onClick={(event) => onRemove(event.currentTarget)}
             aria-label={`Remover ${item.title}`}
-            className="-mt-2.5 -mr-3 h-11 shrink-0 rounded-full px-3 text-sm text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground"
+            className="-mt-2.5 -mr-3 h-11 shrink-0 rounded-full px-3 text-sm text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-[ease] hover:text-foreground"
           >
             Remover
           </button>

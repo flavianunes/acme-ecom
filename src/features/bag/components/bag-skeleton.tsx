@@ -6,7 +6,7 @@ import { BagHeader } from "./bag-header";
 export const BAG_PAGE_CLASS = "flex flex-col gap-8 md:gap-10";
 export const BAG_COLUMNS_CLASS =
   "grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14";
-export const BAG_LIST_COLUMN_CLASS = "flex min-w-0 flex-col gap-6";
+export const BAG_LIST_COLUMN_CLASS = "relative flex min-w-0 flex-col gap-6";
 
 /** Rows in the same shape as the bag lines, shown until the bag hydrates. */
 export function BagListSkeleton() {

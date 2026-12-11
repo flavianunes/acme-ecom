@@ -21,6 +21,7 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
   return (
     <section
       aria-labelledby={TITLE_ID}
+      data-bag-shift
       className="flex flex-col gap-6 rounded-3xl bg-muted p-6 md:p-8 lg:sticky lg:top-24"
     >
       <h2 id={TITLE_ID} className="text-xl font-extrabold tracking-tight">
@@ -51,7 +52,7 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
       </p>
       <Link
         href="/"
-        className="inline-flex h-12 items-center justify-center rounded-full border border-foreground/15 bg-background px-6 font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-background/70 active:scale-[0.97] motion-reduce:active:scale-100"
+        className="inline-flex h-12 items-center justify-center rounded-full border border-foreground/15 bg-background px-6 font-semibold transition-[background-color,scale] duration-150 [transition-timing-function:ease,var(--ease-out)] hover:bg-background/70 active:scale-[0.97] motion-reduce:active:scale-100"
       >
         Continuar comprando
       </Link>

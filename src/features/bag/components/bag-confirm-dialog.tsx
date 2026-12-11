@@ -35,6 +35,9 @@ function copyFor(confirmation: BagConfirmation) {
   };
 }
 
+/** How long the dialog takes to fade out (`data-closed:duration-150` in `AlertDialogContent`). */
+export const DIALOG_EXIT_MS = 150;
+
 const BUTTON = "h-12 rounded-full px-6 text-base font-semibold";
 
 /**

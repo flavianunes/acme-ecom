@@ -5,7 +5,7 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const STEP_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,scale] duration-150 ease-out hover:bg-muted active:scale-[0.94] disabled:opacity-35 aria-disabled:opacity-35 aria-disabled:[cursor:default] aria-disabled:hover:bg-transparent aria-disabled:active:scale-100 motion-reduce:active:scale-100";
+  "grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,scale] duration-150 [transition-timing-function:ease,var(--ease-out)] hover:bg-muted active:scale-[0.94] disabled:opacity-35 aria-disabled:opacity-35 aria-disabled:[cursor:default] aria-disabled:hover:bg-transparent aria-disabled:active:scale-100 motion-reduce:active:scale-100";
 
 type QuantityStepperProps = {
   /** Product name, for the accessible names ("Aumentar quantidade de …"). */
