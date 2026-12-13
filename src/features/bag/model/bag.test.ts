@@ -7,6 +7,8 @@ import {
   type CatalogSnapshot,
   clearBag,
   countItems,
+  countSubtotalItems,
+  getLineTotalCents,
   getSavingsCents,
   getSubtotalCents,
   parseBagItems,
@@ -168,6 +170,25 @@ describe("countItems", () => {
     expect(countItems([line(shirt, { quantity: 2 }), line(watch, { quantity: 3 })])).toBe(
       5,
     );
+  });
+});
+
+describe("countSubtotalItems", () => {
+  it("counts only the units that go into the subtotal", () => {
+    expect(
+      countSubtotalItems([
+        line(shirt, { quantity: 2 }),
+        line(watch, { quantity: 3, status: "sold-out" }),
+        line(watch, { productId: 99, quantity: 4, status: "unavailable" }),
+      ]),
+    ).toBe(2);
+  });
+});
+
+describe("getLineTotalCents", () => {
+  it("multiplies the unit price in cents by the quantity", () => {
+    expect(getLineTotalCents(line(shirt, { quantity: 3 }))).toBe(8997);
+    expect(getLineTotalCents(line(shirt, { price: 0.1, quantity: 3 }))).toBe(30);
   });
 });
 

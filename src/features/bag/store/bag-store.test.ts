@@ -43,7 +43,7 @@ function stored() {
 
 describe("useBagStore", () => {
   beforeEach(() => {
-    useBagStore.setState({ items: [], persistenceAvailable: true });
+    useBagStore.setState({ items: [], persistenceAvailable: true, changes: [] });
     window.localStorage.clear();
   });
 
@@ -90,9 +90,34 @@ describe("useBagStore", () => {
       "unavailable",
     ]);
     expect(selectSubtotalCents(useBagStore.getState())).toBe(2999);
+    expect(useBagStore.getState().changes).toEqual(changes);
+  });
+
+  it("keeps the last changes until they are dismissed, or their line removed", () => {
+    useBagStore.setState({ items: [line(shirt, 2), line(dress)] });
+    const { reconcile, remove, dismissChanges, clear } = useBagStore.getState();
+
+    reconcile({ 83: { price: 19.99, originalPrice: 35.43, stock: 1 } });
+    expect(useBagStore.getState().changes.map((change) => change.productId)).toEqual([
+      83, 83, 180,
+    ]);
+
+    remove(180);
+    expect(useBagStore.getState().changes.map((change) => change.type)).toEqual([
+      "price",
+      "quantity",
+    ]);
+
+    dismissChanges();
+    expect(useBagStore.getState().changes).toEqual([]);
+
+    reconcile({ 83: { price: 29.99, originalPrice: 35.43, stock: 1 } });
+    clear();
+    expect(useBagStore.getState().changes).toEqual([]);
   });
 
   it("persists only the items, with version 2, under acme-bag", () => {
+    useBagStore.setState({ changes: [{ type: "sold-out", productId: 1, title: "X" }] });
     useBagStore.getState().add(shirt);
 
     expect(stored()).toEqual({ state: { items: [line(shirt)] }, version: 2 });
