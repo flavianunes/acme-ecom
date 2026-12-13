@@ -5,3 +5,6 @@ playwright-report
 test-results
 public
 plans
+
+# Generated Lighthouse reports (minified, as the tool writes them)
+docs/lighthouse/*.json
