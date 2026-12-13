@@ -33,6 +33,16 @@ import { absoluteUrl } from "@/lib/site";
  */
 export const ensureStatic = "navigation";
 
+/**
+ * The page reads `params` at the top (the whole PDP depends on the product),
+ * so there is no App Shell shared by every product link. A client navigation
+ * fetches the product's prerendered page instead, which is static output.
+ * Wrapping the read in Suspense would bring the shell back, but it would also
+ * hide the product in the initial HTML until a script reveals it (the photo is
+ * the LCP).
+ */
+export const instant = false;
+
 /** Every fashion product is prerendered at build time (and revalidated hourly). */
 export async function generateStaticParams() {
   const catalog = await getFashionCatalog();
