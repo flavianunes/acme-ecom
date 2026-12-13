@@ -1,3 +1,5 @@
+import { formatCount } from "@/lib/format";
+
 import type { Category, CatalogQuery } from "../model/product";
 
 export type CatalogHeading = {
@@ -24,13 +26,6 @@ export function describeCatalog(
     return { eyebrow: "Categoria", title: name, metaTitle: name };
   }
   return { eyebrow: "Coleção Acme", title: "Novidades", metaTitle: "Novidades" };
-}
-
-const countFormatter = new Intl.NumberFormat("pt-BR");
-
-/** Formats a count for Brazilian Portuguese: 1284 → "1.284". */
-export function formatCount(value: number) {
-  return countFormatter.format(value);
 }
 
 /** "1 produto" / "1.284 produtos". */

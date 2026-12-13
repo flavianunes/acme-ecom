@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { itemsLabel } from "../lib/bag-copy";
 
 /**
- * Overline with the unit count and the editorial "Sacola" heading. The count
+ * Overline with the unit count and the large "Sacola" page heading. The count
  * is `undefined` until the bag (which only lives in the browser) hydrates.
  * The heading carries the count for screen readers ("Sacola, 3 itens"), so
  * the visual overline is hidden from them. It takes focus after a removal
