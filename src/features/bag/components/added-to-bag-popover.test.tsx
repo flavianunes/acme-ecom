@@ -177,6 +177,29 @@ describe("AddedToBagPopover", () => {
     );
   });
 
+  it("lets Tab leave it in page order instead of looping inside", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    add(dress);
+    act(() => screen.getByRole("link", { name: "Ver sacola" }).focus());
+
+    await user.tab();
+
+    expect(screen.getByRole("button", { name: "Adicionar outro" })).toHaveFocus();
+    expect(popover()).toBeInTheDocument();
+  });
+
+  it("goes back to the bag link with Shift+Tab from its first control", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    add(dress);
+    act(() => screen.getByRole("button", { name: "Fechar" }).focus());
+
+    await user.tab({ shift: true });
+
+    expect(screen.getByRole("link", { name: /^Sacola/ })).toHaveFocus();
+  });
+
   it("closes on Escape and gives focus back to the bag link if it was inside", async () => {
     const user = userEvent.setup();
     renderHeader();

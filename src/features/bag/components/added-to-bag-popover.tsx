@@ -3,7 +3,14 @@
 import { CheckIcon, InfoIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { Popover as PopoverPrimitive } from "radix-ui";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { ProductPrice } from "@/features/catalog/components/product-price";
@@ -12,6 +19,16 @@ import { formatCents, itemsLabel } from "../lib/bag-copy";
 import { getDiscountPercent } from "../model/bag";
 import { type AddFeedback, useBagFeedbackStore } from "../store/bag-feedback-store";
 import { selectBagCount, selectSubtotalCents, useBagStore } from "../store/bag-store";
+
+const TABBABLE =
+  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Elements Tab can reach inside `root`, in document order. */
+function tabbables(root: HTMLElement) {
+  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (element) => !element.closest("[inert], [hidden], [aria-hidden='true']"),
+  );
+}
 
 /** How long the popover stays open on its own (paused on hover or focus). */
 export const AUTO_CLOSE_MS = 5000;
@@ -150,6 +167,31 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
     setPausedFor(null);
   }
 
+  /**
+   * Radix loops Tab inside the popover. It is a non-modal note that sits in
+   * the page's tab order, so Tab off its last control goes on to the page
+   * and Shift+Tab off its first goes back to the bag link.
+   */
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+    const content = event.currentTarget;
+    const inside = tabbables(content);
+    const edge = event.shiftKey ? inside[0] : inside.at(-1);
+    if (document.activeElement !== edge) return;
+
+    const target = event.shiftKey
+      ? anchorRef.current?.querySelector<HTMLElement>("a")
+      : tabbables(document.body).find(
+          (element) =>
+            !content.contains(element) &&
+            content.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+        );
+    if (!target) return;
+    event.preventDefault();
+    event.stopPropagation();
+    target.focus();
+  }
+
   return (
     <PopoverPrimitive.Root
       open={shown !== null}
@@ -183,6 +225,7 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
             const target = event.target as Element | null;
             if (target?.closest("[data-bag-trigger]")) event.preventDefault();
           }}
+          onKeyDown={onKeyDown}
           onPointerEnter={pause}
           onPointerLeave={() => {
             if (!contentRef.current?.contains(document.activeElement)) resume();
