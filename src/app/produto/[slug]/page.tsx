@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Suspense } from "react";
 
 import {
   getFashionCatalog,
   getFashionCategories,
 } from "@/features/catalog/api/catalog-api";
 import { getProduct } from "@/features/product/api/product-api";
-import { ProductSkeleton } from "@/features/product/components/product-skeleton";
 import { ProductView } from "@/features/product/components/product-view";
 import { DevProductDataToggle } from "@/features/product/dev/data-toggle";
 import {
@@ -106,15 +104,12 @@ async function ProductPage({ params, searchParams }: PageProps<"/produto/[slug]"
 }
 
 /**
- * PDP at `/produto/[slug]-[id]-[sku]`. The URL is read inside Suspense, so an
- * address outside the prerendered list (an old slug, a wrong id) gets the
- * skeleton right away and the product streams in. Lookup is by id; any other
- * slug or sku redirects to the canonical URL.
+ * PDP at `/produto/[slug]-[id]-[sku]`. Every product is prerendered from
+ * `generateStaticParams` and its data is cached, so the page reads the URL
+ * outside Suspense: the product is part of the static HTML, painted with the
+ * first bytes instead of revealed by script after the shell (the photo is the
+ * LCP). An address outside the prerendered list (an old slug, a wrong id) is
+ * resolved before anything is sent, so it gets a real 308 or 404. Lookup is
+ * by id; any other slug or sku redirects to the canonical URL.
  */
-export default function Page({ params, searchParams }: PageProps<"/produto/[slug]">) {
-  return (
-    <Suspense fallback={<ProductSkeleton />}>
-      <ProductPage params={params} searchParams={searchParams} />
-    </Suspense>
-  );
-}
+export default ProductPage;
