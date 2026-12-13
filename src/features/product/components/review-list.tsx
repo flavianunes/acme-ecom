@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { formatDate, formatRating } from "@/lib/format";
 
@@ -13,7 +14,9 @@ export const INITIAL_REVIEWS = 5;
 /**
  * The first reviews, then a button that reveals the rest (a product can have
  * dozens). After revealing, focus moves to the first new review so keyboard
- * and screen reader users continue from where the list grew.
+ * and screen reader users continue from where the list grew. Focus moves in
+ * the click itself: an effect on `expanded` would run again every time
+ * `<Activity>` shows the route again (back/forward), pulling focus and scroll.
  */
 export function ReviewList({ reviews }: { reviews: ProductReview[] }) {
   const [expanded, setExpanded] = useState(false);
@@ -21,9 +24,10 @@ export function ReviewList({ reviews }: { reviews: ProductReview[] }) {
   const shown = expanded ? reviews : reviews.slice(0, INITIAL_REVIEWS);
   const hidden = reviews.length - shown.length;
 
-  useEffect(() => {
-    if (expanded) firstNewRef.current?.focus();
-  }, [expanded]);
+  const expand = () => {
+    flushSync(() => setExpanded(true));
+    firstNewRef.current?.focus();
+  };
 
   return (
     <div className="flex flex-col gap-6">
@@ -50,7 +54,7 @@ export function ReviewList({ reviews }: { reviews: ProductReview[] }) {
       {hidden > 0 ? (
         <button
           type="button"
-          onClick={() => setExpanded(true)}
+          onClick={expand}
           className="h-11 w-fit rounded-full border px-6 text-sm font-medium transition-[background-color,scale] duration-150 ease-out hover:bg-muted active:scale-[0.97] motion-reduce:active:scale-100"
         >
           Mostrar todas as {reviews.length} avaliações

@@ -72,19 +72,20 @@ export function ProductCard({
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           {/* Small cards clamp at two lines so rows stay aligned; the full name
-              is still the link text (read by screen readers) and the tooltip. */}
+              is still the link text (read by screen readers) and the tooltip.
+              The clamp sits inside the link: on the heading, its overflow would
+              cut the link's focus ring. */}
           <Heading
             title={lead ? undefined : product.title}
-            className={cn(
-              "font-semibold",
-              lead ? "text-2xl tracking-tight" : "line-clamp-2 text-sm",
-            )}
+            className={cn("font-semibold", lead ? "text-2xl tracking-tight" : "text-sm")}
           >
             <Link
               href={buildProductPath(product)}
-              className="after:absolute after:inset-0 after:rounded-3xl after:content-['']"
+              className="block rounded-sm after:absolute after:inset-0 after:rounded-3xl after:content-['']"
             >
-              {product.title}
+              <span className={cn("wrap-anywhere", !lead && "line-clamp-2")}>
+                {product.title}
+              </span>
             </Link>
           </Heading>
           <ProductPrice product={product} size={lead ? "lg" : "md"} />

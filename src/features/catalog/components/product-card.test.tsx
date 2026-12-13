@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { axe } from "@/test/axe";
@@ -54,8 +54,11 @@ describe("ProductCard", () => {
     render(<ProductCard product={makeProduct({ title })} />);
 
     const heading = screen.getByRole("heading", { level: 2, name: title });
-    expect(heading).toHaveClass("line-clamp-2");
     expect(heading).toHaveAttribute("title", title);
+    // The clamp hides overflow, so it sits inside the link: on the heading it
+    // would cut the link's focus ring.
+    expect(heading).not.toHaveClass("line-clamp-2");
+    expect(within(heading).getByText(title)).toHaveClass("line-clamp-2", "wrap-anywhere");
   });
 
   it("uses a larger title for the lead tile", () => {

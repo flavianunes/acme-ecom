@@ -58,10 +58,16 @@ describe("QuantityStepper", () => {
     const { onChange, increase } = renderStepper({ quantity: 5 });
 
     expect(increase).toHaveAttribute("aria-disabled", "true");
-    expect(screen.getByText("Máximo disponível: 5")).toBeInTheDocument();
+    expect(increase).toHaveAccessibleDescription("Máximo disponível: 5");
     await user.click(increase);
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("has no description on + below the stock", () => {
+    const { increase } = renderStepper({ quantity: 2 });
+
+    expect(increase).not.toHaveAttribute("aria-describedby");
   });
 
   it("works with the keyboard", async () => {

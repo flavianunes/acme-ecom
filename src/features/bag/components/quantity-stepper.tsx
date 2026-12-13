@@ -1,6 +1,7 @@
 "use client";
 
 import { MinusIcon, PlusIcon } from "lucide-react";
+import { useId } from "react";
 
 import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -22,8 +23,9 @@ type QuantityStepperProps = {
 /**
  * − / + with the quantity between them, between 1 and the stock. The limits
  * use `aria-disabled` (not `disabled`) so the button just pressed keeps the
- * focus when it reaches one; removing is its own action. The new quantity is
- * announced by the page, which owns the live region.
+ * focus when it reaches one; removing is its own action. At the top limit,
+ * "Máximo disponível" describes the + button, so it is read with it. The new
+ * quantity is announced by the page, which owns the live region.
  */
 export function QuantityStepper({
   title,
@@ -34,6 +36,8 @@ export function QuantityStepper({
 }: QuantityStepperProps) {
   const atMin = quantity <= 1;
   const atMax = quantity >= stock;
+  const showMax = !disabled && atMax;
+  const maxId = useId();
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -65,6 +69,7 @@ export function QuantityStepper({
           aria-label={`Aumentar quantidade de ${title}`}
           disabled={disabled}
           aria-disabled={disabled ? undefined : atMax}
+          aria-describedby={showMax ? maxId : undefined}
           onClick={() => {
             if (!atMax) onChange(quantity + 1);
           }}
@@ -73,8 +78,8 @@ export function QuantityStepper({
           <PlusIcon aria-hidden="true" className="size-4" />
         </button>
       </div>
-      {!disabled && atMax ? (
-        <p className="text-xs text-muted-foreground">
+      {showMax ? (
+        <p id={maxId} className="text-xs text-muted-foreground">
           Máximo disponível: {formatCount(stock)}
         </p>
       ) : null}

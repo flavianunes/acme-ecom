@@ -25,7 +25,7 @@ const PRODUCT_84_ID = 84;
 const DUMMYJSON_BASE_URL =
   process.env.DUMMYJSON_BASE_URL?.replace(/\/+$/, "") || "https://dummyjson.com";
 
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** Mirrors BAG_STORAGE_KEY / BAG_STORAGE_VERSION in features/bag/store/bag-store.ts. */
 const BAG_STORAGE_KEY = "acme-bag";
