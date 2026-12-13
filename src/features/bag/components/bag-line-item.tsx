@@ -8,7 +8,7 @@ import { buildProductPath } from "@/features/product/lib/product-url";
 import { cn } from "@/lib/utils";
 
 import { formatCents } from "../lib/bag-copy";
-import { type BagItem, getLineTotalCents } from "../model/bag";
+import { type BagItem, getDiscountPercent, getLineTotalCents } from "../model/bag";
 import { QuantityStepper } from "./quantity-stepper";
 
 /** Id of a line's name link: focus goes there after the line above it is removed. */
@@ -20,10 +20,6 @@ const STATUS_NOTE: Record<Exclude<BagItem["status"], "available">, string> = {
   "sold-out": "Esgotado · fora do subtotal",
   unavailable: "Indisponível · fora do subtotal",
 };
-
-function discountPercent({ price, originalPrice }: BagItem) {
-  return originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
-}
 
 type BagLineItemProps = {
   item: BagItem;
@@ -83,7 +79,7 @@ export function BagLineItem({ item, onQuantityChange, onRemove }: BagLineItemPro
             product={{
               price: item.price,
               originalPrice: item.originalPrice,
-              discountPercent: discountPercent(item),
+              discountPercent: getDiscountPercent(item),
             }}
           />
           {item.status === "available" ? null : (

@@ -1,15 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { axe } from "@/test/axe";
 
 import type { BagProduct } from "../model/bag";
+import { useBagFeedbackStore } from "../store/bag-feedback-store";
 import { selectBagCount, selectQuantityOf, useBagStore } from "../store/bag-store";
 import { AddToBagCta } from "./add-to-bag-cta";
-
-const toast = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn() }));
-vi.mock("sonner", () => ({ toast }));
 
 const shirt: BagProduct = {
   productId: 83,
@@ -26,6 +24,7 @@ const shirt: BagProduct = {
 describe("AddToBagCta", () => {
   beforeEach(() => {
     useBagStore.setState({ items: [] });
+    useBagFeedbackStore.setState({ feedback: null });
   });
 
   it("adds one unit per click, updates the bag count and confirms", async () => {
@@ -38,8 +37,9 @@ describe("AddToBagCta", () => {
 
     expect(selectQuantityOf(83)(useBagStore.getState())).toBe(2);
     expect(selectBagCount(useBagStore.getState())).toBe(2);
-    expect(toast.success).toHaveBeenCalledWith("Adicionado à sacola", {
-      description: "Blue & Black Check Shirt",
+    expect(useBagFeedbackStore.getState().feedback).toMatchObject({
+      product: { productId: shirt.productId },
+      result: "added",
     });
   });
 
@@ -52,10 +52,10 @@ describe("AddToBagCta", () => {
     await user.click(button);
 
     expect(selectQuantityOf(83)(useBagStore.getState())).toBe(1);
-    expect(toast.info).toHaveBeenCalledWith(
-      "Você já tem todas as unidades disponíveis na sacola",
-      { description: "Blue & Black Check Shirt" },
-    );
+    expect(useBagFeedbackStore.getState().feedback).toMatchObject({
+      product: { productId: shirt.productId },
+      result: "stock-limit",
+    });
   });
 
   it("is disabled and says Esgotado when sold out", () => {

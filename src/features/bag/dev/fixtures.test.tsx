@@ -10,8 +10,6 @@ import { BAG_STORAGE_KEY, useBagStore } from "../store/bag-store";
 import { DevBagItems } from "./dev-bag-items";
 import { DEV_BAG_DATASETS, type DevBagDataset, isDevBagDataset } from "./fixtures";
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
-
 /** The page's dev wiring: swap the bag in, then reconcile it with the fixture catalog. */
 function renderDataset(dataset: DevBagDataset) {
   const { items, catalog } = DEV_BAG_DATASETS[dataset]();

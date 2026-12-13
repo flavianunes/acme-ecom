@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { axe } from "@/test/axe";
 
@@ -9,8 +9,6 @@ import { getProductBreadcrumb } from "../lib/product-breadcrumb";
 import { buildProductJsonLd, serializeJsonLd } from "../lib/structured-data";
 import { DEV_PRODUCT_DATASETS, isDevProductDataset } from "./fixtures";
 import type { DevProductData } from "./fixtures";
-
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
 
 function renderWith({ product, related, categoryName }: DevProductData) {
   return render(

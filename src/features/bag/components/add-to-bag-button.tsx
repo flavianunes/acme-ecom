@@ -9,8 +9,8 @@ import type { BagProduct } from "../model/bag";
 
 /**
  * Quick add from the product card. Sits above the card's stretched link.
- * Feedback: the icon turns into a check for a moment, plus the toast from
- * `useAddToBag`. Disabled when the product is sold out.
+ * Feedback: the icon turns into a check for a moment, and `useAddToBag`
+ * opens the popover under the bag icon. Disabled when the product is sold out.
  */
 export function AddToBagButton({
   product,
@@ -24,6 +24,7 @@ export function AddToBagButton({
   return (
     <button
       type="button"
+      data-bag-trigger
       disabled={soldOut}
       aria-label={
         soldOut ? `${product.title} esgotado` : `Adicionar ${product.title} à sacola`

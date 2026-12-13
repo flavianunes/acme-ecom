@@ -5,11 +5,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "@/test/axe";
 
 import type { BagProduct } from "../model/bag";
+import { useBagFeedbackStore } from "../store/bag-feedback-store";
 import { selectQuantityOf, useBagStore } from "../store/bag-store";
 import { AddToBagButton } from "./add-to-bag-button";
-
-const toast = vi.hoisted(() => ({ success: vi.fn(), info: vi.fn() }));
-vi.mock("sonner", () => ({ toast }));
 
 const dress: BagProduct = {
   productId: 180,
@@ -27,17 +25,19 @@ const quantity = () => selectQuantityOf(dress.productId)(useBagStore.getState())
 describe("AddToBagButton", () => {
   beforeEach(() => {
     useBagStore.setState({ items: [] });
+    useBagFeedbackStore.setState({ feedback: null });
   });
 
-  it("adds the product, confirms with a toast and increments on the next click", async () => {
+  it("adds the product, publishes the feedback and increments on the next click", async () => {
     const user = userEvent.setup();
     render(<AddToBagButton product={dress} />);
     const button = screen.getByRole("button", { name: "Adicionar Dress Pea à sacola" });
 
     await user.click(button);
     expect(quantity()).toBe(1);
-    expect(toast.success).toHaveBeenCalledWith("Adicionado à sacola", {
-      description: "Dress Pea",
+    expect(useBagFeedbackStore.getState().feedback).toMatchObject({
+      product: { productId: dress.productId },
+      result: "added",
     });
 
     await user.click(button);
@@ -53,10 +53,10 @@ describe("AddToBagButton", () => {
     await user.click(button);
 
     expect(quantity()).toBe(1);
-    expect(toast.info).toHaveBeenCalledWith(
-      "Você já tem todas as unidades disponíveis na sacola",
-      { description: "Dress Pea" },
-    );
+    expect(useBagFeedbackStore.getState().feedback).toMatchObject({
+      product: { productId: dress.productId },
+      result: "stock-limit",
+    });
   });
 
   it("is disabled and named as sold out when there is no stock", () => {
