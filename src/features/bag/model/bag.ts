@@ -54,6 +54,14 @@ export function toBagProduct(product: {
   };
 }
 
+/** Rounded discount for the struck original price (0 when there is none). */
+export function getDiscountPercent({
+  price,
+  originalPrice,
+}: Pick<BagItem, "price" | "originalPrice">) {
+  return originalPrice ? Math.round((1 - price / originalPrice) * 100) : 0;
+}
+
 export type AddResult = {
   items: BagItem[];
   /** Units actually added (0 when nothing could be added). */

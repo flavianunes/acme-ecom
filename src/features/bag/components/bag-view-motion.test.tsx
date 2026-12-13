@@ -9,8 +9,6 @@ import { useBagStore } from "../store/bag-store";
 import { DIALOG_EXIT_MS } from "./bag-confirm-dialog";
 import { BagView } from "./bag-view";
 
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
-
 const shirt = makeBagItem();
 const dress = makeDressItem();
 const catalog: CatalogSnapshot = {

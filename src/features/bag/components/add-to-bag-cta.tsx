@@ -12,7 +12,8 @@ const ICON =
 
 /**
  * The PDP's main "Adicionar à sacola" button: one unit per click, the plus
- * turns into a check for a moment and the toast confirms. Sold out, it is
+ * turns into a check for a moment and the popover under the bag icon
+ * confirms. Sold out, it is
  * disabled and says "Esgotado".
  */
 export function AddToBagCta({
@@ -27,6 +28,7 @@ export function AddToBagCta({
   return (
     <button
       type="button"
+      data-bag-trigger
       disabled={soldOut}
       onClick={addToBag}
       className={cn(

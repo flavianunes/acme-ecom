@@ -1,13 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { axe } from "@/test/axe";
 import { makeProduct, makeProductDetail } from "@/test/fixtures/products";
 
 import { getProductBreadcrumb } from "../lib/product-breadcrumb";
 import { ProductView } from "./product-view";
-
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
 
 const product = makeProductDetail();
 const breadcrumb = getProductBreadcrumb(product, "Mens Shirts");

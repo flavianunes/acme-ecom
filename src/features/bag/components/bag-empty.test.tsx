@@ -1,12 +1,10 @@
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { axe } from "@/test/axe";
 import { makeProduct } from "@/test/fixtures/products";
 
 import { BagEmpty } from "./bag-empty";
-
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
 
 const newArrivals = [
   makeProduct({ id: 83 }),

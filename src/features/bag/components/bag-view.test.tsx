@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderToString } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { axe } from "@/test/axe";
 import { makeBagItem, makeDressItem } from "@/test/fixtures/bag";
@@ -10,8 +10,6 @@ import { makeProduct } from "@/test/fixtures/products";
 import type { BagItem, CatalogSnapshot } from "../model/bag";
 import { useBagStore } from "../store/bag-store";
 import { BagView } from "./bag-view";
-
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), info: vi.fn() } }));
 
 const shirt = makeBagItem({ quantity: 2 });
 const dress = makeDressItem();
