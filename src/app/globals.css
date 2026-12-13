@@ -76,6 +76,13 @@
   /* Accessibility: input borders and the focus ring need 3:1 contrast (WCAG 1.4.11). */
   --input: oklch(0.556 0 0);
   --ring: oklch(0.205 0 0);
+  /*
+   * Keyboard focus: a yellow band framed in near-black. On light surfaces the
+   * frame gives the contrast (yellow on white alone is about 1.1:1); on dark
+   * ones (the footer) the yellow does.
+   */
+  --focus-ring: oklch(0.9 0.18 98);
+  --focus-ring-frame: oklch(0.205 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -162,14 +169,17 @@
 }
 
 /*
- * Always-visible focus on every interactive element (WCAG 2.4.7 / 2.4.11).
- * Deliberately outside @layer: unlayered styles win over the `outline-none`
- * utility in the shadcn components, whose translucent ring alone does not
- * guarantee 3:1 contrast.
+ * Always-visible focus on every interactive element (WCAG 2.4.7 / 2.4.11):
+ * the yellow band right around the element, then the dark frame (see
+ * --focus-ring). Deliberately outside @layer: unlayered styles win over the
+ * `outline-none` utility and the translucent `ring` of the shadcn components,
+ * which alone does not guarantee 3:1 contrast. While focused, an element's own
+ * shadow gives way to the band.
  */
 :focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  box-shadow: 0 0 0 3px var(--focus-ring);
+  outline: 2px solid var(--focus-ring-frame);
+  outline-offset: 3px;
 }
 
 /*
@@ -179,4 +189,7 @@
  */
 [tabindex="-1"]:focus {
   outline: none;
+}
+[tabindex="-1"]:focus-visible {
+  box-shadow: none;
 }
