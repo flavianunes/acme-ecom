@@ -18,4 +18,20 @@ describe("LoadMore", () => {
 
     expect(consumeFocusIntent()).toEqual({ selector: '[data-product-index="21"] h2 a' });
   });
+
+  it.each(["Meta", "Control", "Shift", "Alt"])(
+    "asks for no focus when %s-click opens it elsewhere",
+    async (key) => {
+      const user = userEvent.setup();
+      render(<LoadMore href="/?pagina=2" nextIndex={21} />);
+      const link = screen.getByRole("link", { name: "Ver mais produtos" });
+      link.addEventListener("click", (event) => event.preventDefault());
+
+      await user.keyboard(`{${key}>}`);
+      await user.click(link);
+      await user.keyboard(`{/${key}}`);
+
+      expect(consumeFocusIntent()).toBeUndefined();
+    },
+  );
 });

@@ -42,7 +42,9 @@ export function BagChangesNotice({
   };
 
   return (
-    <div role="status">
+    // Empty, it leaves the flow (sr-only) so the column gap does not push the
+    // list below the summary; the live region itself stays in the DOM.
+    <div role="status" className="empty:sr-only">
       {changes.length > 0 ? (
         <div
           ref={panelRef}
