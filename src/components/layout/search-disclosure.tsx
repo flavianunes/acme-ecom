@@ -16,9 +16,13 @@ type SearchDisclosureProps = {
 
 /**
  * Search on demand. A native `<details>` keeps it working before hydration
- * and without JavaScript; with JavaScript it also focuses the field, closes
- * on Esc (returning focus to the toggle), on outside clicks and after
- * navigating. The panel floats under the header, so nothing below shifts.
+ * and without JavaScript; with JavaScript it also focuses the field and
+ * closes:
+ * - on Esc, wherever focus is (returning focus to the toggle if it was inside);
+ * - when focus or a click leaves it (focus stays where the person put it);
+ * - on submit, even for the same search, which does not change the URL;
+ * - after navigating.
+ * The panel floats under the header, so nothing below shifts.
  */
 export function SearchDisclosure({ query = "", locationKey }: SearchDisclosureProps) {
   const detailsRef = useRef<HTMLDetailsElement>(null);
@@ -26,15 +30,17 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  const close = (returnFocus: boolean) => {
+    const details = detailsRef.current;
+    if (!details?.open) return;
+    details.open = false;
+    if (returnFocus) summaryRef.current?.focus();
+  };
+
   useEffect(() => {
     const details = detailsRef.current;
     if (!details) return;
 
-    const close = (returnFocus: boolean) => {
-      if (!details.open) return;
-      details.open = false;
-      if (returnFocus) summaryRef.current?.focus();
-    };
     const onToggle = () => {
       if (!details.open) return;
       inputRef.current?.focus();
@@ -65,19 +71,26 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
       if (event.key === "Escape" && details.open) {
         // A search input's first Esc would only clear it; close right away.
         event.preventDefault();
-        close(true);
+        close(details.contains(document.activeElement));
       }
     };
     const onPointerDown = (event: PointerEvent) => {
       if (!details.contains(event.target as Node)) close(false);
     };
+    // `relatedTarget` is null when the window itself loses focus: keep it open.
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !details.contains(next)) close(false);
+    };
 
     details.addEventListener("toggle", onToggle);
-    details.addEventListener("keydown", onKeyDown);
+    details.addEventListener("focusout", onFocusOut);
+    document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
     return () => {
       details.removeEventListener("toggle", onToggle);
-      details.removeEventListener("keydown", onKeyDown);
+      details.removeEventListener("focusout", onFocusOut);
+      document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
@@ -106,6 +119,9 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
       >
         <Form
           action="/"
+          // Focus goes back to the toggle so it is not lost in the closed
+          // panel; a new search then moves it to the results (RouteFocus).
+          onSubmit={() => close(true)}
           role="search"
           aria-label="Buscar produtos"
           className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-5"

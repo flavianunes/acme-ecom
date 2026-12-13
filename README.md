@@ -167,7 +167,7 @@ Meta: WCAG 2.2 nível AA, resolvida no HTML e nos componentes.
 
 - `eslint-plugin-jsx-a11y` em modo estrito no lint.
 - axe em todos os testes de componente (Vitest + vitest-axe). No jsdom, contraste e tamanho de alvo ficam desligados, porque dependem de layout.
-- axe no navegador real (Playwright + `@axe-core/playwright`), com as regras de WCAG 2.1 AA, na vitrine, na PDP e na sacola cheia e vazia, com e sem o popover aberto, em desktop e celular. Foi assim que apareceu o trilho de fotos da PDP sem foco pelo teclado (`scrollable-region-focusable`), corrigido.
+- axe no navegador real (Playwright + `@axe-core/playwright`), com as regras de WCAG 2.2 AA (do 2.0 A ao 2.2 AA), na vitrine, na PDP e na sacola cheia e vazia, com e sem o popover aberto, em desktop e celular. Foi assim que apareceu o trilho de fotos da PDP sem foco pelo teclado (`scrollable-region-focusable`), corrigido.
 - Fluxo inteiro só com teclado (Tab, Enter, Espaço, Esc) num teste de ponta a ponta.
 - Conferência manual com VoiceOver do que a automação não cobre: anúncio do popover ao adicionar, anúncio de quantidade e remoção, diálogo de confirmação, aviso de reconciliação e resumo da sacola.
 

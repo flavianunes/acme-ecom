@@ -129,6 +129,52 @@ describe("SiteHeader", () => {
       expect(toggle).toHaveFocus();
     });
 
+    it("closes on Escape with focus outside the panel, without moving focus", async () => {
+      const user = userEvent.setup();
+      renderHeader();
+      const toggle = screen.getByText("Buscar", { selector: "span" }).closest("summary")!;
+
+      await user.click(toggle);
+      // Focus leaves without a new target, e.g. the window lost focus.
+      (document.activeElement as HTMLElement).blur();
+      expect(toggle.closest("details")).toHaveAttribute("open");
+      await user.keyboard("{Escape}");
+
+      expect(toggle.closest("details")).not.toHaveAttribute("open");
+      expect(document.body).toHaveFocus();
+    });
+
+    it("closes when Tab moves focus out of the panel, leaving focus there", async () => {
+      const user = userEvent.setup();
+      renderHeader();
+      const toggle = screen.getByText("Buscar", { selector: "span" }).closest("summary")!;
+
+      await user.click(toggle);
+      screen.getByRole("button", { name: "Buscar" }).focus();
+      await user.tab();
+
+      expect(toggle.closest("details")).not.toHaveAttribute("open");
+      expect(toggle.closest("details")).not.toContainElement(
+        document.activeElement as HTMLElement,
+      );
+    });
+
+    it("closes when the same search is sent again, returning focus to the toggle", async () => {
+      const user = userEvent.setup();
+      navigation.search = "q=vestido";
+      renderHeader();
+      const toggle = screen.getByText("Buscar", { selector: "span" }).closest("summary")!;
+      const form = screen.getByRole("search", { name: "Buscar produtos" });
+      // jsdom cannot navigate; the real <Form> does a client-side navigation.
+      form.addEventListener("submit", (event) => event.preventDefault());
+
+      await user.click(toggle);
+      await user.click(screen.getByRole("button", { name: "Buscar" }));
+
+      expect(toggle.closest("details")).not.toHaveAttribute("open");
+      expect(toggle).toHaveFocus();
+    });
+
     it("closes when clicking outside", async () => {
       const user = userEvent.setup();
       renderHeader();

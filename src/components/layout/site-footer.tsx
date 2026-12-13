@@ -10,7 +10,7 @@ import { getNavigationCategories } from "./navigation-categories";
 /** Signature footer: inverted, with every category and an oversized wordmark. */
 export function SiteFooterView({ categories }: { categories: Category[] }) {
   return (
-    <footer className="mt-16 overflow-hidden bg-primary text-primary-foreground">
+    <footer className="mt-16 overflow-hidden bg-primary text-primary-foreground [--ring:var(--primary-foreground)]">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-10 px-4 pt-14">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <p className="max-w-sm text-2xl font-semibold tracking-tight text-balance">

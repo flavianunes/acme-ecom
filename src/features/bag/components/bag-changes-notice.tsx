@@ -1,7 +1,8 @@
 "use client";
 
 import { InfoIcon, XIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { describeChange } from "../lib/bag-copy";
 import type { BagChange } from "../model/bag";
@@ -14,8 +15,9 @@ export const INITIAL_CHANGES = 3;
  * stock, sold out, left the catalog). The status region stays in the page even
  * when empty, so screen readers announce the changes when they arrive.
  * Only the first few are listed (and announced) at first; the button reveals
- * the rest and moves focus to the first new one. `onDismiss` receives the
- * panel, which the page fades out in place.
+ * the rest and moves focus to the first new one, in the click itself (an
+ * effect would run again when `<Activity>` shows the route again).
+ * `onDismiss` receives the panel, which the page fades out in place.
  */
 export function BagChangesNotice({
   changes,
@@ -34,9 +36,10 @@ export function BagChangesNotice({
   const shown = collapsed ? changes.slice(0, INITIAL_CHANGES) : changes;
   const hidden = changes.length - shown.length;
 
-  useEffect(() => {
-    if (expanded) firstNewRef.current?.focus();
-  }, [expanded]);
+  const expand = () => {
+    flushSync(() => setExpanded(true));
+    firstNewRef.current?.focus();
+  };
 
   return (
     <div role="status">
@@ -62,7 +65,7 @@ export function BagChangesNotice({
             {hidden > 0 ? (
               <button
                 type="button"
-                onClick={() => setExpanded(true)}
+                onClick={expand}
                 className="-ml-3 min-h-11 w-fit rounded-full px-3 text-left text-sm font-medium underline underline-offset-4 transition-colors duration-150 ease-[ease] hover:text-muted-foreground"
               >
                 Mostrar todas as {changes.length} mudanças
