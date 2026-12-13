@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -30,6 +30,17 @@ describe("ProductGallery", () => {
     expect(
       screen.getByRole("img", { name: `${title}, foto 4 de 4` }),
     ).toBeInTheDocument();
+  });
+
+  it("fetches the first photo first (the PDP LCP)", () => {
+    render(<ProductGallery title={title} images={images} />);
+
+    const photos = within(
+      screen.getByRole("region", { name: "Fotos do produto" }),
+    ).getAllByRole("img");
+    expect(photos[0]).toHaveAttribute("fetchpriority", "high");
+    for (const photo of photos.slice(1))
+      expect(photo).not.toHaveAttribute("fetchpriority");
   });
 
   it("marks the clicked thumbnail as current and announces the photo", async () => {

@@ -67,6 +67,14 @@ describe("ProductCard", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveClass("text-2xl");
   });
 
+  it("fetches only the preloaded lead photo first (the storefront LCP)", () => {
+    const { container, rerender } = render(<ProductCard product={shirt} lead preload />);
+    expect(container.querySelector("img")).toHaveAttribute("fetchpriority", "high");
+
+    rerender(<ProductCard product={shirt} preload />);
+    expect(container.querySelector("img")).not.toHaveAttribute("fetchpriority");
+  });
+
   it("has no detectable accessibility violations", async () => {
     const { container } = render(
       <ul>
