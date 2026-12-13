@@ -13,6 +13,13 @@ import {
 const TITLE_ID = "bag-summary-title";
 
 /**
+ * Secondary text on this `bg-muted` panel: `text-muted-foreground` falls to
+ * 4.3:1 here (under WCAG AA's 4.5:1); the foreground at 60% reads as muted at
+ * about 5:1.
+ */
+const SECONDARY_TEXT = "text-foreground/60";
+
+/**
  * Item count, subtotal and savings, from the lines that can be bought (sold-out
  * and unavailable lines are left out). There is no checkout button: checkout
  * is out of scope. When every line is sold out or unavailable, it says so
@@ -33,12 +40,12 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
       </h2>
       <dl className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-muted-foreground">Itens no subtotal</dt>
+          <dt className={SECONDARY_TEXT}>Itens no subtotal</dt>
           <dd className="tabular-nums">{formatCount(billableCount)}</dd>
         </div>
         {savingsCents > 0 ? (
           <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-muted-foreground">Você economiza</dt>
+            <dt className={SECONDARY_TEXT}>Você economiza</dt>
             <dd className="font-medium text-emerald-700 tabular-nums">
               {formatCents(savingsCents)}
             </dd>
@@ -56,7 +63,7 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
           Nenhum item da sacola está disponível no momento.
         </p>
       ) : null}
-      <p className="text-sm text-muted-foreground">
+      <p className={`text-sm ${SECONDARY_TEXT}`}>
         Frete e pagamento são calculados no checkout.
       </p>
       <Link

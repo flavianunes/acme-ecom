@@ -25,9 +25,12 @@ export function BagLink({ count }: BagLinkProps) {
     <Button asChild variant="ghost" className="relative h-11 gap-2 px-3">
       <Link href="/sacola" aria-label={bagLinkLabel(count)}>
         <ShoppingBagIcon aria-hidden="true" className="size-5" />
+        {/* The space after it is not rendered in the flex row, but keeps the
+            text "Sacola 2" (not "Sacola2"), so the visible label matches the
+            accessible name. */}
         <span aria-hidden="true" className="hidden md:inline">
           Sacola
-        </span>
+        </span>{" "}
         {showBadge ? (
           <span
             aria-hidden="true"

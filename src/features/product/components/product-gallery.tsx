@@ -126,6 +126,9 @@ export function ProductGallery({ title, images }: { title: string; images: strin
         ref={trackRef}
         role="region"
         aria-label="Fotos do produto"
+        // With more than one photo the track scrolls, so it takes focus: arrow
+        // keys then scroll it, also in Safari (axe: scrollable-region-focusable).
+        tabIndex={count > 1 ? 0 : undefined}
         className="relative flex snap-x snap-mandatory [scrollbar-width:none] overflow-x-auto rounded-3xl bg-muted [&::-webkit-scrollbar]:hidden"
       >
         {images.map((src, index) => (
