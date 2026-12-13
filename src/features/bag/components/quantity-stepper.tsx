@@ -2,10 +2,11 @@
 
 import { MinusIcon, PlusIcon } from "lucide-react";
 
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const STEP_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,scale] duration-150 ease-out hover:bg-muted active:scale-[0.94] disabled:opacity-35 aria-disabled:opacity-35 aria-disabled:[cursor:default] aria-disabled:hover:bg-transparent aria-disabled:active:scale-100 motion-reduce:active:scale-100";
+  "grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,scale] duration-150 [transition-timing-function:ease,var(--ease-out)] hover:bg-muted active:scale-[0.94] disabled:opacity-35 aria-disabled:opacity-35 aria-disabled:[cursor:default] aria-disabled:hover:bg-transparent aria-disabled:active:scale-100 motion-reduce:active:scale-100";
 
 type QuantityStepperProps = {
   /** Product name, for the accessible names ("Aumentar quantidade de …"). */
@@ -57,7 +58,7 @@ export function QuantityStepper({
           <MinusIcon aria-hidden="true" className="size-4" />
         </button>
         <span className="min-w-8 text-center font-semibold tabular-nums">
-          {disabled ? 0 : quantity}
+          {disabled ? 0 : formatCount(quantity)}
         </span>
         <button
           type="button"
@@ -73,7 +74,9 @@ export function QuantityStepper({
         </button>
       </div>
       {!disabled && atMax ? (
-        <p className="text-xs text-muted-foreground">Máximo disponível: {stock}</p>
+        <p className="text-xs text-muted-foreground">
+          Máximo disponível: {formatCount(stock)}
+        </p>
       ) : null}
     </div>
   );

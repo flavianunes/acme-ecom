@@ -6,9 +6,9 @@ import { BagHeader } from "./bag-header";
 export const BAG_PAGE_CLASS = "flex flex-col gap-8 md:gap-10";
 export const BAG_COLUMNS_CLASS =
   "grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14";
-export const BAG_LIST_COLUMN_CLASS = "flex min-w-0 flex-col gap-6";
+export const BAG_LIST_COLUMN_CLASS = "relative flex min-w-0 flex-col gap-6";
 
-/** Rows in the same shape as the bag lines, shown until the bag hydrates. */
+/** Rows in the same grid as the bag lines, shown until the bag hydrates. */
 export function BagListSkeleton() {
   return (
     <div aria-busy="true">
@@ -17,17 +17,18 @@ export function BagListSkeleton() {
       </span>
       <div className="flex flex-col divide-y border-y">
         {[0, 1].map((index) => (
-          <div key={index} className="flex gap-4 py-6 md:gap-6">
-            <Skeleton className="size-24 shrink-0 rounded-2xl md:size-32 md:rounded-3xl" />
-            <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <div className="flex flex-col gap-2">
-                <Skeleton className="h-5 w-3/4" />
-                <Skeleton className="h-5 w-24" />
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <Skeleton className="h-11 w-32 rounded-full" />
-                <Skeleton className="h-5 w-16" />
-              </div>
+          <div
+            key={index}
+            className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4 gap-y-3 py-6 md:grid-cols-[8rem_minmax(0,1fr)] md:gap-x-6"
+          >
+            <Skeleton className="size-24 rounded-2xl md:row-span-2 md:size-32 md:rounded-3xl" />
+            <div className="flex flex-col gap-2">
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-5 w-24" />
+            </div>
+            <div className="col-span-2 flex items-center justify-between gap-4 md:col-span-1 md:col-start-2">
+              <Skeleton className="h-11 w-32 rounded-full" />
+              <Skeleton className="h-5 w-16" />
             </div>
           </div>
         ))}

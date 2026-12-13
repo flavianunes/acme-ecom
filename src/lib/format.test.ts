@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatPrice, formatRating, ratingLabel } from "./format";
+import {
+  formatCount,
+  formatDate,
+  formatPrice,
+  formatRating,
+  ratingLabel,
+} from "./format";
 
 // Intl puts a non-breaking space between the symbol and the amount.
 const normalize = (value: string) => value.replace(/\s/g, " ");
@@ -12,6 +18,16 @@ describe("formatPrice", () => {
     [0, "US$ 0,00"],
   ])("%d → %s", (value, expected) => {
     expect(normalize(formatPrice(value))).toBe(expected);
+  });
+});
+
+describe("formatCount", () => {
+  it.each([
+    [1, "1"],
+    [999, "999"],
+    [1043, "1.043"],
+  ])("%d → %s", (value, expected) => {
+    expect(formatCount(value)).toBe(expected);
   });
 });
 

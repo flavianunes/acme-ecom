@@ -11,6 +11,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 
+import { formatCount } from "@/lib/format";
+
 import type { BagItem } from "../model/bag";
 
 /** What the customer is asked to confirm: removing one line or every unit. */
@@ -29,11 +31,14 @@ function copyFor(confirmation: BagConfirmation) {
     title:
       confirmation.count === 1
         ? "Remover o item da sacola?"
-        : `Remover todos os ${confirmation.count} itens?`,
+        : `Remover todos os ${formatCount(confirmation.count)} itens?`,
     description: "A sacola fica vazia. Essa ação não pode ser desfeita.",
     action: "Esvaziar sacola",
   };
 }
+
+/** How long the dialog takes to fade out (`data-closed:duration-150` in `AlertDialogContent`). */
+export const DIALOG_EXIT_MS = 150;
 
 const BUTTON = "h-12 rounded-full px-6 text-base font-semibold";
 
@@ -68,7 +73,7 @@ export function BagConfirmDialog({
     >
       <AlertDialogContent
         onCloseAutoFocus={onCloseAutoFocus}
-        className="w-[calc(100%-2rem)] gap-6 rounded-3xl p-6 shadow-xl ring-0 data-[size=default]:max-w-md data-[size=default]:sm:max-w-md md:p-8"
+        className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] gap-6 overflow-y-auto rounded-3xl p-6 shadow-xl ring-0 data-[size=default]:max-w-md data-[size=default]:sm:max-w-md md:p-8"
       >
         <div className="flex flex-col gap-2">
           <AlertDialogTitle className="text-xl font-extrabold tracking-tight text-balance break-words">

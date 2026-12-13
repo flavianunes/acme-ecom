@@ -10,6 +10,10 @@ describe("itemsLabel", () => {
     expect(itemsLabel(0)).toBe("0 itens");
     expect(itemsLabel(3)).toBe("3 itens");
   });
+
+  it("groups thousands", () => {
+    expect(itemsLabel(1012)).toBe("1.012 itens");
+  });
 });
 
 describe("formatCents", () => {

@@ -3,6 +3,13 @@ const priceFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "USD",
 });
 
+const countFormatter = new Intl.NumberFormat("pt-BR");
+
+/** 1043 → "1.043" (counts and quantities shown to the customer). */
+export function formatCount(value: number) {
+  return countFormatter.format(value);
+}
+
 const ratingFormatter = new Intl.NumberFormat("pt-BR", {
   minimumFractionDigits: 1,
   maximumFractionDigits: 1,

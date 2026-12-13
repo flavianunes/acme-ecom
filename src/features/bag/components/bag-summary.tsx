@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { formatCount } from "@/lib/format";
+
 import { formatCents } from "../lib/bag-copy";
 import {
   type BagItem,
@@ -13,14 +15,17 @@ const TITLE_ID = "bag-summary-title";
 /**
  * Item count, subtotal and savings, from the lines that can be bought (sold-out
  * and unavailable lines are left out). There is no checkout button: checkout
- * is out of scope.
+ * is out of scope. When every line is sold out or unavailable, it says so
+ * instead of leaving a bare US$ 0,00.
  */
 export function BagSummary({ items }: { items: readonly BagItem[] }) {
   const savingsCents = getSavingsCents(items);
+  const billableCount = countSubtotalItems(items);
 
   return (
     <section
       aria-labelledby={TITLE_ID}
+      data-bag-shift
       className="flex flex-col gap-6 rounded-3xl bg-muted p-6 md:p-8 lg:sticky lg:top-24"
     >
       <h2 id={TITLE_ID} className="text-xl font-extrabold tracking-tight">
@@ -29,7 +34,7 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
       <dl className="flex flex-col gap-3">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-muted-foreground">Itens no subtotal</dt>
-          <dd className="tabular-nums">{countSubtotalItems(items)}</dd>
+          <dd className="tabular-nums">{formatCount(billableCount)}</dd>
         </div>
         {savingsCents > 0 ? (
           <div className="flex items-baseline justify-between gap-4">
@@ -46,12 +51,17 @@ export function BagSummary({ items }: { items: readonly BagItem[] }) {
           </dd>
         </div>
       </dl>
+      {items.length > 0 && billableCount === 0 ? (
+        <p className="text-sm font-semibold">
+          Nenhum item da sacola está disponível no momento.
+        </p>
+      ) : null}
       <p className="text-sm text-muted-foreground">
         Frete e pagamento são calculados no checkout.
       </p>
       <Link
         href="/"
-        className="inline-flex h-12 items-center justify-center rounded-full border border-foreground/15 bg-background px-6 font-semibold transition-[background-color,scale] duration-150 ease-out hover:bg-background/70 active:scale-[0.97] motion-reduce:active:scale-100"
+        className="inline-flex h-12 items-center justify-center rounded-full border border-foreground/15 bg-background px-6 font-semibold transition-[background-color,scale] duration-150 [transition-timing-function:ease,var(--ease-out)] hover:bg-background/70 active:scale-[0.97] motion-reduce:active:scale-100"
       >
         Continuar comprando
       </Link>

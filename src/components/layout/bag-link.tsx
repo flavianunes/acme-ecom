@@ -2,11 +2,12 @@ import { ShoppingBagIcon } from "lucide-react";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { formatCount } from "@/lib/format";
 
 export function bagLinkLabel(count: number | undefined) {
   if (count === undefined) return "Sacola";
   if (count === 0) return "Sacola, vazia";
-  return `Sacola, ${count} ${count === 1 ? "item" : "itens"}`;
+  return `Sacola, ${formatCount(count)} ${count === 1 ? "item" : "itens"}`;
 }
 
 type BagLinkProps = {

@@ -3,11 +3,17 @@
 import { useLayoutEffect, useRef, useState } from "react";
 
 import type { ProductSummary } from "@/features/catalog/model/product";
+import { formatCount } from "@/lib/format";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { type BagItem, type CatalogSnapshot, countItems } from "../model/bag";
+import { useLeaveAnimation } from "../hooks/use-leave-animation";
 import { useBagStore } from "../store/bag-store";
-import { type BagConfirmation, BagConfirmDialog } from "./bag-confirm-dialog";
+import {
+  type BagConfirmation,
+  BagConfirmDialog,
+  DIALOG_EXIT_MS,
+} from "./bag-confirm-dialog";
 import { BagChangesNotice } from "./bag-changes-notice";
 import { BagEmpty } from "./bag-empty";
 import { BagHeader } from "./bag-header";
@@ -52,6 +58,9 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
 
   const [announcement, setAnnouncement] = useState("");
   const [confirmation, setConfirmation] = useState<BagConfirmation | null>(null);
+  /** The customer emptied the bag here (not on load or in another tab). */
+  const [emptiedHere, setEmptiedHere] = useState(false);
+  const { scopeRef, layerRef, leave } = useLeaveAnimation();
   const headingRef = useRef<HTMLHeadingElement>(null);
   /** Where focus goes when the dialog closes: the trigger, a line or the heading. */
   const focusTarget = useRef<HTMLElement | string | null>(null);
@@ -68,7 +77,7 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
   function changeQuantity(item: BagItem, quantity: number) {
     const result = setQuantity(item.productId, quantity);
     if (result.quantity !== item.quantity) {
-      setAnnouncement(`Quantidade de ${item.title}: ${result.quantity}`);
+      setAnnouncement(`Quantidade de ${item.title}: ${formatCount(result.quantity)}`);
     }
   }
 
@@ -81,6 +90,7 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
     if (!confirmation) return;
     if (confirmation.kind === "clear") {
       focusTarget.current = HEADING;
+      setEmptiedHere(true);
       clear();
       setAnnouncement("Sacola esvaziada");
     } else {
@@ -88,10 +98,24 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
       const index = items.findIndex((line) => line.productId === item.productId);
       const next = items[index + 1] ?? items[index - 1];
       focusTarget.current = next ? lineNameId(next.productId) : HEADING;
+      // The motion waits for the dialog to fade out, so it is seen.
+      if (next) {
+        const line = document.getElementById(lineNameId(item.productId))?.closest("li");
+        leave(line ?? null, { delay: DIALOG_EXIT_MS });
+      } else {
+        setEmptiedHere(true);
+      }
       remove(item.productId);
       setAnnouncement(`${item.title} removido da sacola`);
     }
     setConfirmation(null);
+  }
+
+  /** The dismiss button goes away with the notice, so focus goes to the heading. */
+  function dismissNotice(panel: HTMLElement) {
+    leave(panel);
+    dismissChanges();
+    headingRef.current?.focus();
   }
 
   /**
@@ -116,16 +140,22 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
   const empty = hydrated && items.length === 0;
 
   return (
-    <div className={BAG_PAGE_CLASS}>
+    <div ref={scopeRef} className={BAG_PAGE_CLASS}>
       <BagHeader count={hydrated ? count : undefined} headingRef={headingRef} />
 
       {empty ? (
-        <BagEmpty newArrivals={newArrivals} />
+        <BagEmpty newArrivals={newArrivals} animateIn={emptiedHere} />
       ) : (
         <div className={BAG_COLUMNS_CLASS}>
           <div className={BAG_LIST_COLUMN_CLASS}>
+            {/* Leaving copies fade out here, under the lines that slide up. */}
+            <div
+              ref={layerRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+            />
             {/* Rendered from the first paint, so its content is announced. */}
-            <BagChangesNotice changes={changes} onDismiss={dismissChanges} />
+            <BagChangesNotice changes={changes} onDismiss={dismissNotice} />
             {hydrated ? (
               <>
                 {catalog === null ? (
@@ -157,10 +187,11 @@ export function BagView({ catalog, newArrivals }: BagViewProps) {
                 </ul>
                 <button
                   type="button"
+                  data-bag-shift
                   onClick={(event) =>
                     requestConfirmation({ kind: "clear", count }, event.currentTarget)
                   }
-                  className="-ml-3 h-11 w-fit rounded-full px-3 text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-out hover:text-foreground"
+                  className="-ml-3 h-11 w-fit rounded-full px-3 text-sm font-medium text-muted-foreground underline underline-offset-4 transition-colors duration-150 ease-[ease] hover:text-foreground"
                 >
                   Esvaziar sacola
                 </button>
