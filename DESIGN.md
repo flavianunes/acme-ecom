@@ -22,6 +22,10 @@ Regras de gosto registradas a partir de correções e escolhas feitas durante o 
   Check: `no-restricted-syntax` em `eslint.config.mjs` barra `cursor-default`/`cursor-auto` em `className` fora de `src/components/ui/**`.
   <!-- 2026-12-10: "muda o ponteiro quando passa o mouse em cima do botao pra clique" -->
 
+- **O foco pelo teclado é um anel amarelo com moldura quase preta, igual em todo o site, sobre fundo claro ou escuro.** Os tokens são `--focus-ring` (amarelo) e `--focus-ring-frame` (moldura), aplicados na regra global `:focus-visible` de `src/app/globals.css`. Não troque a cor por componente nem use só o amarelo: sobre o branco ele tem contraste de cerca de 1,1:1, e a moldura é que garante os 3:1 da WCAG 1.4.11.
+  Por quê: o anel preto chamava pouca atenção; o amarelo destaca onde está o foco.
+  <!-- 2026-12-13: "podemos mudar aquela bordinha quando passa o teclado de preto pra uma cor q chama mais atençao? tipo amarelo"; escolheu "Amarelo com contorno escuro" em vez de amarelo puro -->
+
 ## Copy
 
 - **Todo texto que aparece na UI é em pt-BR: rótulos, `aria-label`, toasts, mensagens de erro para o cliente e metadata.** Dados da API (nomes de produto e de categoria) aparecem como vêm, em inglês. O idioma do restante dos arquivos está no `AGENTS.md`.
