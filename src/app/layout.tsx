@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
 import { Toaster } from "@/components/ui/sonner";
+import { BagSync } from "@/features/bag/components/bag-sync";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -40,6 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <Toaster position="bottom-center" />
+        <BagSync />
         <Suspense fallback={null}>
           <RouteFocus />
         </Suspense>

@@ -3,19 +3,38 @@ import { createJSONStorage, persist, type StateStorage } from "zustand/middlewar
 
 import {
   addItem,
-  countItems,
-  parseBagItems,
   type AddResult,
+  type BagChange,
   type BagItem,
   type BagProduct,
+  type CatalogSnapshot,
+  clearBag,
+  countItems,
+  getSavingsCents,
+  getSubtotalCents,
+  parseBagItems,
+  reconcileBag,
+  removeItem,
+  type UpdateQuantityResult,
+  updateQuantity,
 } from "../model/bag";
+import { createSafeStorage } from "./safe-storage";
 
 export const BAG_STORAGE_KEY = "acme-bag";
-export const BAG_STORAGE_VERSION = 1;
+export const BAG_STORAGE_VERSION = 2;
 
 type BagState = {
   items: BagItem[];
+  /**
+   * `false` once localStorage refuses a read or a write (private mode, full
+   * quota): the bag keeps working in memory for this session only.
+   */
+  persistenceAvailable: boolean;
   add: (product: BagProduct, quantity?: number) => AddResult;
+  remove: (productId: number) => void;
+  setQuantity: (productId: number, quantity: number) => UpdateQuantityResult;
+  clear: () => void;
+  reconcile: (catalog: CatalogSnapshot) => BagChange[];
 };
 
 /** The server has no localStorage; the bag only exists in the browser. */
@@ -26,6 +45,26 @@ const serverStorage: StateStorage = {
 };
 
 /**
+ * Version 1 lines had no original price nor status. They come back as
+ * available with `originalPrice: null`; the next reconciliation with the
+ * catalog fills the price in. Unknown versions start empty.
+ */
+function migrateBag(persisted: unknown, version: number) {
+  const items = (persisted as { items?: unknown } | undefined)?.items;
+  if (version === BAG_STORAGE_VERSION) return { items };
+  if (version === 1 && Array.isArray(items)) {
+    return {
+      items: items.map((item: unknown) =>
+        typeof item === "object" && item !== null
+          ? { originalPrice: null, status: "available", ...item }
+          : item,
+      ),
+    };
+  }
+  return { items: [] };
+}
+
+/**
  * Bag state, persisted in localStorage. The domain rules live in pure
  * functions (model/bag.ts); the store only applies them. Persisted data is
  * untrusted: anything invalid is dropped when the bag is restored.
@@ -34,24 +73,38 @@ export const useBagStore = create<BagState>()(
   persist(
     (set, get) => ({
       items: [],
+      persistenceAvailable: true,
       add: (product, quantity = 1) => {
         const result = addItem(get().items, product, quantity);
         if (result.added > 0) set({ items: result.items });
         return result;
+      },
+      remove: (productId) => set({ items: removeItem(get().items, productId) }),
+      setQuantity: (productId, quantity) => {
+        const result = updateQuantity(get().items, productId, quantity);
+        set({ items: result.items });
+        return result;
+      },
+      clear: () => set({ items: clearBag() }),
+      reconcile: (catalog) => {
+        const { items, changes } = reconcileBag(get().items, catalog);
+        set({ items });
+        return changes;
       },
     }),
     {
       name: BAG_STORAGE_KEY,
       version: BAG_STORAGE_VERSION,
       storage: createJSONStorage(() =>
-        typeof window === "undefined" ? serverStorage : window.localStorage,
+        typeof window === "undefined"
+          ? serverStorage
+          : createSafeStorage(
+              () => window.localStorage,
+              () => useBagStore.setState({ persistenceAvailable: false }),
+            ),
       ),
       partialize: (state) => ({ items: state.items }),
-      // Future shape changes migrate here; unknown versions start empty.
-      migrate: (persisted, version) =>
-        version === BAG_STORAGE_VERSION
-          ? (persisted as { items: unknown })
-          : { items: [] },
+      migrate: migrateBag,
       merge: (persisted, current) => ({
         ...current,
         items: parseBagItems((persisted as { items?: unknown } | undefined)?.items),
@@ -64,3 +117,7 @@ export const selectBagCount = (state: BagState) => countItems(state.items);
 
 export const selectQuantityOf = (productId: number) => (state: BagState) =>
   state.items.find((item) => item.productId === productId)?.quantity ?? 0;
+
+export const selectSubtotalCents = (state: BagState) => getSubtotalCents(state.items);
+
+export const selectSavingsCents = (state: BagState) => getSavingsCents(state.items);
