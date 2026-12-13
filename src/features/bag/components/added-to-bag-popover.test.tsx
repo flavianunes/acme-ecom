@@ -177,6 +177,29 @@ describe("AddedToBagPopover", () => {
     );
   });
 
+  it("lets Tab leave it in page order instead of looping inside", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    add(dress);
+    act(() => screen.getByRole("link", { name: "Ver sacola" }).focus());
+
+    await user.tab();
+
+    expect(screen.getByRole("button", { name: "Adicionar outro" })).toHaveFocus();
+    expect(popover()).toBeInTheDocument();
+  });
+
+  it("goes back to the bag link with Shift+Tab from its first control", async () => {
+    const user = userEvent.setup();
+    renderHeader();
+    add(dress);
+    act(() => screen.getByRole("button", { name: "Fechar" }).focus());
+
+    await user.tab({ shift: true });
+
+    expect(screen.getByRole("link", { name: /^Sacola/ })).toHaveFocus();
+  });
+
   it("closes on Escape and gives focus back to the bag link if it was inside", async () => {
     const user = userEvent.setup();
     renderHeader();
@@ -238,6 +261,90 @@ describe("AddedToBagPopover", () => {
     expect(within(first).getByText("Party Glasses")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1100));
     expect(popover()).not.toBeInTheDocument();
+  });
+
+  it("shows the next product's photo after one that failed to load", () => {
+    renderHeader();
+    add({ ...dress, image: "https://cdn.dummyjson.com/product-images/missing/1.webp" });
+    const dialog = screen.getByRole("dialog");
+    fireEvent.error(dialog.querySelector("img")!);
+    expect(dialog.querySelector("img")).toBeNull();
+
+    add(glasses);
+
+    expect(dialog.querySelector("img")).toBeInTheDocument();
+  });
+
+  it("lets a right-to-left name wrap in its own direction", () => {
+    renderHeader();
+
+    add({ ...dress, title: "فستان كتان مطرز يدويًا" });
+
+    expect(screen.getByText("فستان كتان مطرز يدويًا")).toHaveAttribute("dir", "auto");
+  });
+
+  describe("leaving", () => {
+    let finishLeave: () => void;
+
+    beforeEach(() => {
+      // jsdom runs no transitions: stand in for the 150ms fade-out.
+      HTMLElement.prototype.getAnimations = function () {
+        if (!this.hasAttribute("data-leaving")) return [];
+        const finished = new Promise<Animation>((resolve) => {
+          finishLeave = () => resolve({} as Animation);
+        });
+        return [{ finished } as Animation];
+      };
+    });
+
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).getAnimations;
+    });
+
+    it("fades out inert, then leaves the page", async () => {
+      renderHeader();
+      add(dress);
+      const dialog = screen.getByRole("dialog");
+
+      act(() => useBagFeedbackStore.getState().dismiss());
+
+      expect(dialog).toHaveAttribute("data-leaving");
+      expect(dialog).toHaveAttribute("inert");
+      expect(within(dialog).getByText("Dress Pea")).toBeInTheDocument();
+
+      await act(async () => finishLeave());
+      expect(dialog).not.toBeInTheDocument();
+    });
+
+    it("turns back around when something is added while it fades out", async () => {
+      renderHeader();
+      add(dress);
+      const dialog = screen.getByRole("dialog");
+      act(() => useBagFeedbackStore.getState().dismiss());
+      const staleLeave = finishLeave;
+
+      add(glasses);
+
+      expect(screen.getByRole("dialog")).toBe(dialog);
+      expect(dialog).not.toHaveAttribute("data-leaving");
+      expect(dialog).not.toHaveAttribute("inert");
+      expect(within(dialog).getByText("Party Glasses")).toBeInTheDocument();
+
+      await act(async () => staleLeave());
+      expect(screen.getByRole("dialog")).toBe(dialog);
+    });
+
+    it("gives focus back to the bag link before it fades out", async () => {
+      const user = userEvent.setup();
+      renderHeader();
+      add(dress);
+      act(() => screen.getByRole("link", { name: "Ver sacola" }).focus());
+
+      await user.keyboard("{Escape}");
+
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute("inert");
+      expect(screen.getByRole("link", { name: /^Sacola/ })).toHaveFocus();
+    });
   });
 
   it("has no detectable accessibility violations when open", async () => {

@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
 import { BagSync } from "@/features/bag/components/bag-sync";
+import { DevPopoverBench } from "@/features/bag/dev/popover-bench";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -40,6 +41,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </main>
         <SiteFooter />
         <BagSync />
+        {/* Development only: `?popover=<case>` stress-tests the "added to bag" popover. */}
+        {process.env.NODE_ENV === "development" ? (
+          <Suspense fallback={null}>
+            <DevPopoverBench />
+          </Suspense>
+        ) : null}
         <Suspense fallback={null}>
           <RouteFocus />
         </Suspense>
