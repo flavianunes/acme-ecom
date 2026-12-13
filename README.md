@@ -180,6 +180,28 @@ Overlays (widgets que prometem "tornar o site acessível" com um script) não fo
 - **Não dão garantia jurídica** de conformidade.
 - **Custam performance**: script de terceiro, carregado em toda página, competindo com o conteúdo.
 
+## Desempenho
+
+Lighthouse 12.8.2 na produção ([acme-ecom-ashen.vercel.app](https://acme-ecom-ashen.vercel.app/)), em 13/12/2026. Mediana de 3 execuções por página e dispositivo; a sacola foi medida com 2 itens. Método, as 18 execuções e os relatórios completos estão em [`docs/lighthouse/`](docs/lighthouse/).
+
+| Página           | Dispositivo | Desempenho | Acessibilidade | Boas práticas | SEO | LCP   | CLS   | TBT  |
+| ---------------- | ----------- | ---------- | -------------- | ------------- | --- | ----- | ----- | ---- |
+| Vitrine          | celular     | 96         | 100            | 100           | 91  | 2,8 s | 0     | 0 ms |
+| Vitrine          | desktop     | 100        | 100            | 100           | 91  | 0,5 s | 0     | 0 ms |
+| PDP (83)         | celular     | 98         | 100            | 100           | 100 | 2,3 s | 0     | 0 ms |
+| PDP (83)         | desktop     | 100        | 100            | 100           | 100 | 0,5 s | 0     | 0 ms |
+| Sacola (2 itens) | celular     | 100        | 100            | 100           | 60  | 0,8 s | 0     | 0 ms |
+| Sacola (2 itens) | desktop     | 100        | 100            | 100           | 60  | 0,3 s | 0,012 | 0 ms |
+
+**O que mudou por causa da medição**: a primeira rodada deu LCP de 2,7 s no celular na vitrine e na PDP. A foto do LCP passou a ser pedida com prioridade alta e no tamanho exibido, e a PDP saiu do `<Suspense>` que escondia o produto até o JavaScript revelá-lo. Na PDP, o LCP no celular caiu para 2,3 s.
+
+**O que ficou fora do ideal, e por quê**
+
+- **LCP da vitrine no celular (2,8 s)**: a grade depende da URL (`?categoria=`, `?q=`, `?ordem=`), então vem por streaming depois da casca estática, e a foto do card de destaque só é descoberta quando ela chega. É a medida simulada do Lighthouse (4G lento, CPU 4x mais lenta); nas mesmas condições de CPU, a foto foi pintada em cerca de 0,7 s. Melhorar isso de verdade pede filtros em rotas próprias (pré-renderizáveis), em vez de parâmetros de busca.
+- **SEO 91 na vitrine**: pela mesma razão, o Next.js manda o título e a descrição no `<body>` por streaming, e o Lighthouse só procura a descrição no `<head>`. Robôs que não rodam JavaScript recebem tudo no `<head>` (conferido com o user agent do `facebookexternalhit`). Desligar o streaming para todos atrasaria o TTFB só para passar na auditoria.
+- **SEO 60 na sacola**: `noindex` de propósito; uma sacola pessoal não deve aparecer em buscadores.
+- **CLS 0,012 na sacola (desktop)**: o footer desce um pouco quando a lista substitui o esqueleto, porque a altura depende de quantos itens estão salvos no navegador. Fica bem abaixo do limite de 0,1.
+
 ## Testes
 
 | Camada        | Ferramentas                                 | O que cobre                                                                                                                                                                    |
