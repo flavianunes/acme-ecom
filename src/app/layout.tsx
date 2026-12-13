@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { MAIN_CONTENT_ID, SkipLink } from "@/components/layout/skip-link";
 import { BagSync } from "@/features/bag/components/bag-sync";
 import { DevPopoverBench } from "@/features/bag/dev/popover-bench";
+import { OPEN_GRAPH_DEFAULTS, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 import "./globals.css";
@@ -18,12 +19,19 @@ const sans = Manrope({
   display: "swap",
 });
 
+const SITE_DESCRIPTION = "Loja online da Acme: roupas, calçados e acessórios.";
+
 export const metadata: Metadata = {
+  // Resolves relative URLs in metadata, such as the generated share image.
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Acme | Moda para o dia a dia",
     template: "%s | Acme",
   },
-  description: "Loja online da Acme: roupas, calçados e acessórios.",
+  description: SITE_DESCRIPTION,
+  // The share image comes from app/opengraph-image.tsx; the PDP uses its photo.
+  openGraph: { ...OPEN_GRAPH_DEFAULTS, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
