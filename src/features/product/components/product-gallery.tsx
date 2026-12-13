@@ -6,7 +6,12 @@ import { ProductImage } from "@/features/catalog/components/product-image";
 import { animateScrollLeft, easingFromToken } from "@/lib/animate-scroll";
 import { cn } from "@/lib/utils";
 
-const MAIN_SIZES = "(min-width: 1280px) 680px, (min-width: 768px) 50vw, 100vw";
+/**
+ * Width of the photo itself (the slide minus its `p-8` / `md:p-12` inset),
+ * measured at 412, 900 and 1440px; from 1280px the container stops growing.
+ */
+const MAIN_SIZES =
+  "(min-width: 1280px) 542px, (min-width: 768px) calc(50vw - 136px), calc(100vw - 96px)";
 
 /** Movement on screen: 250ms on the `--ease-in-out` token, whatever the distance. */
 const SLIDE_MS = 250;
@@ -144,6 +149,8 @@ export function ProductGallery({ title, images }: { title: string; images: strin
               alt={count > 1 ? `${title}, foto ${index + 1} de ${count}` : title}
               fill
               preload={index === 0}
+              // The first photo is the PDP's LCP: fetched before the others.
+              fetchPriority={index === 0 ? "high" : undefined}
               sizes={MAIN_SIZES}
               className="object-contain p-8 mix-blend-multiply md:p-12"
             />

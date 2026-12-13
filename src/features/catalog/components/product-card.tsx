@@ -20,9 +20,15 @@ type ProductCardProps = {
   headingLevel?: "h2" | "h3";
 };
 
+/**
+ * Width of the photo itself (the tile minus its `p-10` / `p-6` inset),
+ * measured at 412, 900 and 1440px; from 1280px the container stops growing.
+ * Asking for the tile width instead downloaded about 40% more pixels.
+ */
 const SIZES = {
-  lead: "(min-width: 1280px) 620px, (min-width: 768px) 50vw, 100vw",
-  regular: "(min-width: 1280px) 300px, (min-width: 768px) 25vw, 50vw",
+  lead: "(min-width: 1280px) 534px, (min-width: 768px) calc(50vw - 112px), calc(100vw - 112px)",
+  regular:
+    "(min-width: 1280px) 249px, (min-width: 768px) calc(25vw - 76px), calc(50vw - 72px)",
 };
 
 /**
@@ -52,6 +58,8 @@ export function ProductCard({
           alt=""
           fill
           preload={preload}
+          // The preloaded lead photo is the storefront's LCP: fetched first.
+          fetchPriority={preload && lead ? "high" : undefined}
           sizes={lead ? SIZES.lead : SIZES.regular}
           className={cn(
             "object-contain mix-blend-multiply transition-[scale] duration-200 ease-[ease] motion-safe:pointer-fine:group-hover:scale-[1.02]",
