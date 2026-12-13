@@ -240,6 +240,26 @@ describe("AddedToBagPopover", () => {
     expect(popover()).not.toBeInTheDocument();
   });
 
+  it("shows the next product's photo after one that failed to load", () => {
+    renderHeader();
+    add({ ...dress, image: "https://cdn.dummyjson.com/product-images/missing/1.webp" });
+    const dialog = screen.getByRole("dialog");
+    fireEvent.error(dialog.querySelector("img")!);
+    expect(dialog.querySelector("img")).toBeNull();
+
+    add(glasses);
+
+    expect(dialog.querySelector("img")).toBeInTheDocument();
+  });
+
+  it("lets a right-to-left name wrap in its own direction", () => {
+    renderHeader();
+
+    add({ ...dress, title: "فستان كتان مطرز يدويًا" });
+
+    expect(screen.getByText("فستان كتان مطرز يدويًا")).toHaveAttribute("dir", "auto");
+  });
+
   describe("leaving", () => {
     let finishLeave: () => void;
 

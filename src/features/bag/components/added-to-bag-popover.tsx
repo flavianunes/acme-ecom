@@ -192,14 +192,20 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null))
               resume();
           }}
-          className={`z-50 flex w-[23rem] flex-col gap-4 rounded-3xl border bg-background p-4 shadow-xl outline-none max-sm:w-[calc(100vw-1rem)] ${MOTION}`}
+          // Scrolls instead of running off a short screen (phone on its side, zoom).
+          className={`z-50 flex max-h-(--radix-popover-content-available-height) w-[23rem] flex-col gap-4 overflow-y-auto overscroll-contain rounded-3xl border bg-background p-4 shadow-xl outline-none max-sm:w-[calc(100vw-1rem)] ${MOTION}`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 id={titleId} className="flex items-center gap-2 text-sm font-semibold">
+          {/* Top-aligned: the stock-limit title wraps on a phone, and the icon
+              and the close button stay with its first line. */}
+          <div className="flex items-start justify-between gap-2">
+            <h2
+              id={titleId}
+              className="flex items-start gap-2 py-1 text-sm font-semibold"
+            >
               {shown.result === "added" ? (
-                <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
+                <CheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               ) : (
-                <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
+                <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
               )}
               {titleFor(shown)}
             </h2>
@@ -215,7 +221,9 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
 
           <div className="flex gap-3">
             <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted">
+              {/* Keyed: a photo that failed must not keep the next product on the fallback. */}
               <ProductImage
+                key={shown.product.image}
                 src={shown.product.image}
                 alt=""
                 fill
@@ -224,7 +232,8 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
               />
             </div>
             <div className="flex min-w-0 flex-col gap-1">
-              <p className="line-clamp-2 text-sm font-semibold break-words">
+              {/* `dir="auto"`: an Arabic or Hebrew name wraps in its own order. */}
+              <p dir="auto" className="line-clamp-2 text-sm font-semibold break-words">
                 {shown.product.title}
               </p>
               <ProductPrice
@@ -237,26 +246,28 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <p className="flex items-baseline justify-between gap-4 border-t pt-3 text-sm">
+          <p className="flex flex-wrap items-baseline justify-between gap-x-4 border-t pt-3 text-sm">
             <span className="text-muted-foreground">Sacola · {itemsLabel(count)}</span>
-            <span className="font-semibold tabular-nums">
+            <span className="font-semibold whitespace-nowrap tabular-nums">
               <span className="sr-only">Subtotal </span>
               {formatCents(subtotalCents)}
             </span>
           </p>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+          {/* Side by side, the first one taking the spare width; on a narrow
+              phone (320px) they no longer fit, so each takes a full row. */}
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={close}
-              className={`${BUTTON} border px-3 whitespace-nowrap hover:bg-muted`}
+              className={`${BUTTON} grow-999 border px-3 whitespace-nowrap hover:bg-muted`}
             >
               Continuar comprando
             </button>
             <Link
               href="/sacola"
               onClick={dismiss}
-              className={`${BUTTON} inline-flex items-center justify-center bg-primary px-6 text-primary-foreground hover:bg-primary/85`}
+              className={`${BUTTON} inline-flex grow items-center justify-center bg-primary px-6 whitespace-nowrap text-primary-foreground hover:bg-primary/85`}
             >
               Ver sacola
             </Link>
