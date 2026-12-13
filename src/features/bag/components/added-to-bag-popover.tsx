@@ -16,6 +16,12 @@ import { selectBagCount, selectSubtotalCents, useBagStore } from "../store/bag-s
 /** How long the popover stays open on its own (paused on hover or focus). */
 export const AUTO_CLOSE_MS = 5000;
 
+/**
+ * The fade-out takes 150ms; this only catches a leave whose transitions never
+ * report back (a background tab, a browser without `getAnimations`).
+ */
+const LEAVE_FALLBACK_MS = 300;
+
 const STOCK_LIMIT_TITLE = "Você já tem todas as unidades disponíveis";
 
 function titleFor(feedback: AddFeedback) {
@@ -32,8 +38,40 @@ function announcementFor(feedback: AddFeedback, count: number, subtotalCents: nu
   return `${lead} ${summary}${feedback.id % 2 ? "" : " "}`;
 }
 
-const BUTTON =
-  "h-11 rounded-full text-sm font-semibold transition-[background-color,scale] duration-150 ease-out active:scale-[0.97] motion-reduce:active:scale-100";
+/** Hover changes only color (plain `ease`); the press scales on `--ease-out`. */
+const PRESS_TRANSITION =
+  "transition-[background-color,scale] duration-150 [transition-timing-function:ease,var(--ease-out)]";
+
+const BUTTON = `h-11 rounded-full text-sm font-semibold ${PRESS_TRANSITION} active:scale-[0.97] motion-reduce:active:scale-100`;
+
+/**
+ * Grows out of the bag icon (Radix's transform origin) with a fade, 200ms in
+ * and 150ms out on `--ease-out`. Transitions rather than keyframes: an add
+ * while it is fading out turns it around from where it is instead of
+ * restarting from nothing. Reduced motion keeps only the fade.
+ */
+const MOTION =
+  "origin-(--radix-popover-content-transform-origin) transition-[opacity,scale] duration-200 ease-out starting:opacity-0 motion-safe:starting:scale-95 data-leaving:opacity-0 data-leaving:duration-150 motion-safe:data-leaving:scale-95";
+
+/** Calls `done` once the element's running transitions have finished. */
+function afterTransitions(element: HTMLElement | null, done: () => void) {
+  const running = element?.getAnimations?.() ?? [];
+  if (running.length === 0) {
+    done();
+    return () => {};
+  }
+  let cancelled = false;
+  const finish = () => {
+    if (!cancelled) done();
+    cancelled = true;
+  };
+  const fallback = window.setTimeout(finish, LEAVE_FALLBACK_MS);
+  void Promise.allSettled(running.map((animation) => animation.finished)).then(finish);
+  return () => {
+    cancelled = true;
+    window.clearTimeout(fallback);
+  };
+}
 
 /**
  * Confirms an add from the card or the PDP right under the bag icon: the
@@ -42,7 +80,9 @@ const BUTTON =
  * region outside it), sits right after the bag link in the DOM so Tab
  * reaches it next, closes by itself after 5s (paused while the pointer or
  * focus is on it), and on Esc or a click outside. Adding again while it is
- * open swaps the content and restarts the countdown.
+ * open swaps the content and restarts the countdown, with no motion of its
+ * own: adds can come several in a second, and the count and subtotal are data
+ * being read. The popover staying put is the acknowledgment.
  */
 export function AddedToBagPopover({ children }: { children: ReactNode }) {
   const feedback = useBagFeedbackStore((state) => state.feedback);
@@ -52,11 +92,24 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
   const titleId = useId();
   const anchorRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const returnFocus = useRef(false);
   const budget = useRef({ id: 0, ms: AUTO_CLOSE_MS });
   /** The feedback id the countdown is paused for (a new add resumes it). */
   const [pausedFor, setPausedFor] = useState<number | null>(null);
   const paused = feedback !== null && pausedFor === feedback.id;
+  /**
+   * What the popover shows: the latest feedback, kept through the fade-out
+   * after a dismiss (the store forgets it at once).
+   */
+  const [shown, setShown] = useState(feedback);
+  if (feedback !== null && feedback !== shown) setShown(feedback);
+  const leaving = feedback === null && shown !== null;
+
+  // Unmount once the fade-out ends. A new add before that clears `leaving`,
+  // which cancels this and turns the transition back around.
+  useEffect(() => {
+    if (!leaving) return;
+    return afterTransitions(contentRef.current, () => setShown(null));
+  }, [leaving]);
 
   useEffect(() => {
     if (!feedback || paused) return;
@@ -77,9 +130,15 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
     };
   }, [feedback, paused, dismiss]);
 
-  /** Closing with focus inside sends it back to the bag link, not to the page top. */
+  /**
+   * Closing with focus inside sends it back to the bag link right away: the
+   * popover turns inert while it fades out, which would drop focus to the
+   * page top.
+   */
   function close() {
-    returnFocus.current = contentRef.current?.contains(document.activeElement) ?? false;
+    if (contentRef.current?.contains(document.activeElement)) {
+      anchorRef.current?.querySelector("a")?.focus();
+    }
     dismiss();
   }
 
@@ -93,7 +152,7 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
 
   return (
     <PopoverPrimitive.Root
-      open={feedback !== null}
+      open={shown !== null}
       onOpenChange={(open) => {
         if (!open) close();
       }}
@@ -103,20 +162,19 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
       </PopoverPrimitive.Anchor>
 
       {/* No portal: the content stays right after the bag link in the DOM. */}
-      {feedback ? (
+      {shown ? (
         <PopoverPrimitive.Content
           ref={contentRef}
+          data-leaving={leaving ? "" : undefined}
+          inert={leaving}
           aria-labelledby={titleId}
           side="bottom"
           align="end"
           sideOffset={8}
           collisionPadding={8}
           onOpenAutoFocus={(event) => event.preventDefault()}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            if (returnFocus.current) anchorRef.current?.querySelector("a")?.focus();
-            returnFocus.current = false;
-          }}
+          // `close` already moved focus where it belongs.
+          onCloseAutoFocus={(event) => event.preventDefault()}
           // Focus never moved into it, so focus moving around the page (e.g.
           // Shift+Tab back to the bag link) must not close it; clicks do.
           onFocusOutside={(event) => event.preventDefault()}
@@ -134,22 +192,22 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null))
               resume();
           }}
-          className="z-50 flex w-[23rem] origin-(--radix-popover-content-transform-origin) flex-col gap-4 rounded-3xl border bg-background p-4 shadow-xl outline-none data-[state=closed]:animate-out data-[state=closed]:duration-150 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:duration-200 data-[state=open]:ease-out data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 motion-reduce:data-[state=closed]:zoom-out-100 motion-reduce:data-[state=open]:zoom-in-100 max-sm:w-[calc(100vw-1rem)]"
+          className={`z-50 flex w-[23rem] flex-col gap-4 rounded-3xl border bg-background p-4 shadow-xl outline-none max-sm:w-[calc(100vw-1rem)] ${MOTION}`}
         >
           <div className="flex items-center justify-between gap-2">
             <h2 id={titleId} className="flex items-center gap-2 text-sm font-semibold">
-              {feedback.result === "added" ? (
+              {shown.result === "added" ? (
                 <CheckIcon aria-hidden="true" className="size-4 shrink-0" />
               ) : (
                 <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
               )}
-              {titleFor(feedback)}
+              {titleFor(shown)}
             </h2>
             <button
               type="button"
               aria-label="Fechar"
               onClick={close}
-              className="-m-2 grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,scale] duration-150 ease-out hover:bg-muted active:scale-[0.94] motion-reduce:active:scale-100"
+              className={`-m-2 grid size-11 shrink-0 place-items-center rounded-full ${PRESS_TRANSITION} hover:bg-muted active:scale-[0.94] motion-reduce:active:scale-100`}
             >
               <XIcon aria-hidden="true" className="size-4" />
             </button>
@@ -158,7 +216,7 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
           <div className="flex gap-3">
             <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-muted">
               <ProductImage
-                src={feedback.product.image}
+                src={shown.product.image}
                 alt=""
                 fill
                 sizes="64px"
@@ -167,13 +225,13 @@ export function AddedToBagPopover({ children }: { children: ReactNode }) {
             </div>
             <div className="flex min-w-0 flex-col gap-1">
               <p className="line-clamp-2 text-sm font-semibold break-words">
-                {feedback.product.title}
+                {shown.product.title}
               </p>
               <ProductPrice
                 product={{
-                  price: feedback.product.price,
-                  originalPrice: feedback.product.originalPrice,
-                  discountPercent: getDiscountPercent(feedback.product),
+                  price: shown.product.price,
+                  originalPrice: shown.product.originalPrice,
+                  discountPercent: getDiscountPercent(shown.product),
                 }}
               />
             </div>

@@ -240,6 +240,70 @@ describe("AddedToBagPopover", () => {
     expect(popover()).not.toBeInTheDocument();
   });
 
+  describe("leaving", () => {
+    let finishLeave: () => void;
+
+    beforeEach(() => {
+      // jsdom runs no transitions: stand in for the 150ms fade-out.
+      HTMLElement.prototype.getAnimations = function () {
+        if (!this.hasAttribute("data-leaving")) return [];
+        const finished = new Promise<Animation>((resolve) => {
+          finishLeave = () => resolve({} as Animation);
+        });
+        return [{ finished } as Animation];
+      };
+    });
+
+    afterEach(() => {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).getAnimations;
+    });
+
+    it("fades out inert, then leaves the page", async () => {
+      renderHeader();
+      add(dress);
+      const dialog = screen.getByRole("dialog");
+
+      act(() => useBagFeedbackStore.getState().dismiss());
+
+      expect(dialog).toHaveAttribute("data-leaving");
+      expect(dialog).toHaveAttribute("inert");
+      expect(within(dialog).getByText("Dress Pea")).toBeInTheDocument();
+
+      await act(async () => finishLeave());
+      expect(dialog).not.toBeInTheDocument();
+    });
+
+    it("turns back around when something is added while it fades out", async () => {
+      renderHeader();
+      add(dress);
+      const dialog = screen.getByRole("dialog");
+      act(() => useBagFeedbackStore.getState().dismiss());
+      const staleLeave = finishLeave;
+
+      add(glasses);
+
+      expect(screen.getByRole("dialog")).toBe(dialog);
+      expect(dialog).not.toHaveAttribute("data-leaving");
+      expect(dialog).not.toHaveAttribute("inert");
+      expect(within(dialog).getByText("Party Glasses")).toBeInTheDocument();
+
+      await act(async () => staleLeave());
+      expect(screen.getByRole("dialog")).toBe(dialog);
+    });
+
+    it("gives focus back to the bag link before it fades out", async () => {
+      const user = userEvent.setup();
+      renderHeader();
+      add(dress);
+      act(() => screen.getByRole("link", { name: "Ver sacola" }).focus());
+
+      await user.keyboard("{Escape}");
+
+      expect(screen.getByRole("dialog", { hidden: true })).toHaveAttribute("inert");
+      expect(screen.getByRole("link", { name: /^Sacola/ })).toHaveFocus();
+    });
+  });
+
   it("has no detectable accessibility violations when open", async () => {
     const { container } = renderHeader();
     add(dress);
