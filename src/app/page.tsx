@@ -6,7 +6,7 @@ import { StorefrontSkeleton } from "@/features/catalog/components/product-grid-s
 import { StorefrontView } from "@/features/catalog/components/storefront";
 import { DevDataToggle } from "@/features/catalog/dev/data-toggle";
 import { DEV_DATASETS, isDevDataset } from "@/features/catalog/dev/fixtures";
-import { describeCatalog } from "@/features/catalog/lib/catalog-heading";
+import { buildCatalogMetadata } from "@/features/catalog/lib/catalog-metadata";
 import { listProducts } from "@/features/catalog/lib/list-products";
 import { queryCatalog } from "@/features/catalog/lib/query-catalog";
 import {
@@ -21,12 +21,7 @@ export async function generateMetadata({
     searchParams.then(parseCatalogQuery),
     getNavigationCategories(),
   ]);
-  return {
-    // The layout's "%s | Acme" template only applies to child segments.
-    title: { absolute: `${describeCatalog(query, categories).metaTitle} | Acme` },
-    // Search results are endless variations of the same products.
-    robots: query.q ? { index: false, follow: true } : undefined,
-  };
+  return buildCatalogMetadata(query, categories);
 }
 
 async function Storefront({ searchParams }: Pick<PageProps<"/">, "searchParams">) {

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
 
 import {
   getFashionCatalog,
@@ -7,11 +8,7 @@ import {
 } from "@/features/catalog/api/catalog-api";
 import { getProduct } from "@/features/product/api/product-api";
 import { ProductView } from "@/features/product/components/product-view";
-import { DevProductDataToggle } from "@/features/product/dev/data-toggle";
-import {
-  DEV_PRODUCT_DATASETS,
-  isDevProductDataset,
-} from "@/features/product/dev/fixtures";
+import { DevProductData } from "@/features/product/dev/dev-product-data";
 import { getProductBreadcrumb } from "@/features/product/lib/product-breadcrumb";
 import { buildProductMetadata } from "@/features/product/lib/product-metadata";
 import {
@@ -27,6 +24,14 @@ import {
   serializeJsonLd,
 } from "@/features/product/lib/structured-data";
 import { absoluteUrl } from "@/lib/site";
+
+/**
+ * The whole PDP must come from static output. Besides keeping it on the CDN,
+ * this makes a slug outside the prerendered list wait for its complete page
+ * instead of getting the route's generic shell, so `notFound()` and
+ * `permanentRedirect()` still set a real 404 or 308 on the first request.
+ */
+export const ensureStatic = "navigation";
 
 /** Every fashion product is prerendered at build time (and revalidated hourly). */
 export async function generateStaticParams() {
@@ -45,13 +50,10 @@ export async function generateMetadata({
   const product = await findProduct((await params).slug);
   if (!product) return { title: "Produto não encontrado" };
 
-  return {
-    ...buildProductMetadata(product),
-    alternates: { canonical: absoluteUrl(buildProductPath(product)) },
-  };
+  return buildProductMetadata(product, absoluteUrl(buildProductPath(product)));
 }
 
-async function ProductPage({ params, searchParams }: PageProps<"/produto/[slug]">) {
+async function ProductPage({ params }: PageProps<"/produto/[slug]">) {
   const { slug } = await params;
   const product = await findProduct(slug);
 
@@ -64,30 +66,34 @@ async function ProductPage({ params, searchParams }: PageProps<"/produto/[slug]"
     getFashionCategories(),
   ]);
 
-  // Development only: `?data=worst|empty|one` swaps the product for a
-  // stress-test dataset (see features/product/dev). The check is a build-time
-  // constant, so production never reads `searchParams` and stays static.
-  const devData =
-    process.env.NODE_ENV === "development" ? (await searchParams).data : undefined;
-  const dataset = isDevProductDataset(devData) ? devData : null;
-  const fixture = dataset ? DEV_PRODUCT_DATASETS[dataset]() : null;
-
-  const shown = fixture?.product ?? product;
   const categoryName =
-    fixture?.categoryName ??
     categories.find((category) => category.slug === product.category)?.name ??
     product.category;
-  const breadcrumb = getProductBreadcrumb(shown, categoryName);
-  const related = fixture?.related ?? getRelatedProducts(catalog, product);
+  const breadcrumb = getProductBreadcrumb(product, categoryName);
+  const view = (
+    <ProductView
+      product={product}
+      breadcrumb={breadcrumb}
+      related={getRelatedProducts(catalog, product)}
+    />
+  );
 
   return (
     <>
-      <ProductView product={shown} breadcrumb={breadcrumb} related={related} />
+      {/* Development only: `?data=` stress-test datasets, read in the browser
+          (see DevProductData). The check is a build-time constant. */}
+      {process.env.NODE_ENV === "development" ? (
+        <Suspense fallback={view}>
+          <DevProductData path={buildProductPath(product)}>{view}</DevProductData>
+        </Suspense>
+      ) : (
+        view
+      )}
       <script
         type="application/ld+json"
         // Escaped by serializeJsonLd: API text cannot close the tag.
         dangerouslySetInnerHTML={{
-          __html: serializeJsonLd(buildProductJsonLd(shown, { categoryName })),
+          __html: serializeJsonLd(buildProductJsonLd(product, { categoryName })),
         }}
       />
       <script
@@ -96,9 +102,6 @@ async function ProductPage({ params, searchParams }: PageProps<"/produto/[slug]"
           __html: serializeJsonLd(buildBreadcrumbJsonLd(breadcrumb)),
         }}
       />
-      {process.env.NODE_ENV === "development" ? (
-        <DevProductDataToggle path={buildProductPath(product)} current={dataset} />
-      ) : null}
     </>
   );
 }
@@ -109,7 +112,8 @@ async function ProductPage({ params, searchParams }: PageProps<"/produto/[slug]"
  * outside Suspense: the product is part of the static HTML, painted with the
  * first bytes instead of revealed by script after the shell (the photo is the
  * LCP). An address outside the prerendered list (an old slug, a wrong id) is
- * resolved before anything is sent, so it gets a real 308 or 404. Lookup is
- * by id; any other slug or sku redirects to the canonical URL.
+ * resolved before anything is sent (see `ensureStatic`), so it gets a real
+ * 308 or 404. Lookup is by id; any other slug or sku redirects to the
+ * canonical URL.
  */
 export default ProductPage;

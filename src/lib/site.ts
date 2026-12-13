@@ -14,3 +14,15 @@ export const SITE_URL = (
 export function absoluteUrl(path: string, origin: string = SITE_URL) {
   return new URL(path, `${origin}/`).toString();
 }
+
+export const SITE_NAME = "Acme";
+
+/**
+ * Open Graph fields every page shares. A page that sets `openGraph` replaces
+ * the layout's whole object (metadata is not deep-merged), so it spreads these.
+ */
+export const OPEN_GRAPH_DEFAULTS = {
+  siteName: SITE_NAME,
+  locale: "pt_BR",
+  type: "website",
+} as const;
