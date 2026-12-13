@@ -60,6 +60,20 @@ describe("useBagStore without localStorage", () => {
     expect(state.items).toEqual([{ ...shirt, quantity: 1, status: "available" }]);
   });
 
+  it("reports a storage blocked from the first read, before the store exists", async () => {
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("Blocked", "SecurityError");
+    });
+
+    const { useBagStore } = await loadStore();
+    useBagStore.getState().add(shirt);
+
+    const state = useBagStore.getState();
+    expect(useBagStore.persist.hasHydrated()).toBe(true);
+    expect(state.persistenceAvailable).toBe(false);
+    expect(state.items).toEqual([{ ...shirt, quantity: 1, status: "available" }]);
+  });
+
   it("reports persistence as available while localStorage works", async () => {
     const { useBagStore } = await loadStore();
 

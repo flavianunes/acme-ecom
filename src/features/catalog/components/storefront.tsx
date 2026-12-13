@@ -60,7 +60,7 @@ export function StorefrontView({ query, page, categories, search }: StorefrontVi
 
         <CatalogResults>
           {page.total === 0 ? (
-            <CatalogEmpty query={query} />
+            <CatalogEmpty query={query} search={search} />
           ) : (
             <ProductGrid
               products={page.items}
@@ -72,7 +72,12 @@ export function StorefrontView({ query, page, categories, search }: StorefrontVi
         </CatalogResults>
 
         <div className="flex flex-col items-center gap-4">
-          <p className="text-sm text-muted-foreground" aria-live="polite">
+          {/* With no products the empty state already shows the message: here
+              it is only announced, so it is not on screen twice. */}
+          <p
+            className={cn("text-sm text-muted-foreground", page.total === 0 && "sr-only")}
+            aria-live="polite"
+          >
             {resultsLabel(page)}
           </p>
           {page.hasMore ? (

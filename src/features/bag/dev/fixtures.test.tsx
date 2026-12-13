@@ -1,6 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { axe } from "@/test/axe";
 import { makeBagItem } from "@/test/fixtures/bag";
@@ -24,6 +24,12 @@ function renderDataset(dataset: DevBagDataset) {
 function summary() {
   return screen.getByRole("region", { name: "Resumo" });
 }
+
+// DevBagItems gives the saved bag back a tick after unmounting (see there).
+afterEach(async () => {
+  cleanup();
+  await new Promise((resolve) => setTimeout(resolve));
+});
 
 beforeEach(() => {
   useBagStore.setState({ items: [], persistenceAvailable: true, changes: [] });

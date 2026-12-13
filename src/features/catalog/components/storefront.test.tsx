@@ -88,17 +88,82 @@ describe("StorefrontView", () => {
   });
 
   it("shows the empty state with a way out, and no sort control", () => {
-    renderStorefront({ q: "nothing", sort: "relevancia" });
+    renderStorefront({ q: "nothing", sort: "relevancia" }, "q=nothing");
 
     expect(
       screen.getByRole("heading", { level: 1, name: "“nothing”" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 2, name: "Nenhum produto encontrado" }));
-    expect(screen.getByRole("link", { name: "Limpar filtros" })).toHaveAttribute(
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Nenhum produto encontrado" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Limpar busca" })).toHaveAttribute(
       "href",
       "/",
     );
     expect(screen.queryByLabelText("Ordenar por")).not.toBeInTheDocument();
+  });
+
+  it("shows the no-results message once, keeping the announcement", () => {
+    renderStorefront({ q: "nothing", sort: "relevancia" }, "q=nothing");
+
+    const messages = screen.getAllByText("Nenhum produto encontrado");
+    expect(messages).toHaveLength(2);
+    expect(
+      messages.filter((message) => !message.classList.contains("sr-only")),
+    ).toHaveLength(1);
+    expect(messages.find((message) => message.hasAttribute("aria-live"))).toHaveClass(
+      "sr-only",
+    );
+  });
+
+  it("clears only the search, keeping the category", () => {
+    renderStorefront(
+      { q: "nothing", category: "tops", sort: "relevancia" },
+      "categoria=tops&q=nothing",
+    );
+
+    expect(screen.getByRole("link", { name: "Limpar busca" })).toHaveAttribute(
+      "href",
+      "/?categoria=tops",
+    );
+  });
+
+  it("offers every category when a category is empty", () => {
+    const query = { ...DEFAULT_CATALOG_QUERY, category: "tops" as const };
+    render(
+      <StorefrontView
+        query={query}
+        page={queryCatalog([], query)}
+        categories={FALLBACK_CATEGORIES}
+        search="categoria=tops"
+      />,
+    );
+
+    expect(
+      screen.getByText("Não há produtos nesta categoria agora."),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ver todas as categorias" })).toHaveAttribute(
+      "href",
+      "/",
+    );
+  });
+
+  it("has no way out to offer when the whole store is empty", () => {
+    render(
+      <StorefrontView
+        query={DEFAULT_CATALOG_QUERY}
+        page={queryCatalog([], DEFAULT_CATALOG_QUERY)}
+        categories={FALLBACK_CATEGORIES}
+        search=""
+      />,
+    );
+
+    expect(
+      screen.getByText("Não há produtos na loja agora. Volte mais tarde."),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /Limpar busca|Ver todas as categorias/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("has no detectable accessibility violations", async () => {

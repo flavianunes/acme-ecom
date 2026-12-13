@@ -71,6 +71,20 @@ function migrateBag(persisted: unknown, version: number) {
 }
 
 /**
+ * Whether localStorage still works. A module variable, not only store state:
+ * `persist` hydrates inside `create()`, so a storage that fails on the very
+ * first read reports it before `useBagStore` exists. `merge` reads it then;
+ * later failures also go to the store directly.
+ */
+let storageAvailable = true;
+let storeCreated = false;
+
+function markStorageUnavailable() {
+  storageAvailable = false;
+  if (storeCreated) useBagStore.setState({ persistenceAvailable: false });
+}
+
+/**
  * Bag state, persisted in localStorage. The domain rules live in pure
  * functions (model/bag.ts); the store only applies them. Persisted data is
  * untrusted: anything invalid is dropped when the bag is restored.
@@ -110,20 +124,19 @@ export const useBagStore = create<BagState>()(
       storage: createJSONStorage(() =>
         typeof window === "undefined"
           ? serverStorage
-          : createSafeStorage(
-              () => window.localStorage,
-              () => useBagStore.setState({ persistenceAvailable: false }),
-            ),
+          : createSafeStorage(() => window.localStorage, markStorageUnavailable),
       ),
       partialize: (state) => ({ items: state.items }),
       migrate: migrateBag,
       merge: (persisted, current) => ({
         ...current,
         items: parseBagItems((persisted as { items?: unknown } | undefined)?.items),
+        persistenceAvailable: storageAvailable && current.persistenceAvailable,
       }),
     },
   ),
 );
+storeCreated = true;
 
 export const selectBagCount = (state: BagState) => countItems(state.items);
 

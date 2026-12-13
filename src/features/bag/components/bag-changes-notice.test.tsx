@@ -36,6 +36,7 @@ describe("BagChangesNotice", () => {
     render(<BagChangesNotice changes={[]} onDismiss={() => {}} />);
 
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
+    expect(screen.getByRole("status")).toHaveClass("empty:sr-only");
   });
 
   it("can be dismissed", async () => {
