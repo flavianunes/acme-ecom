@@ -19,6 +19,14 @@ pnpm dev
 
 A aplicação sobe em <http://localhost:3000>.
 
+Testes de ponta a ponta (Playwright), que fazem o build e sobem o servidor de produção na porta 3200:
+
+```bash
+pnpm exec playwright install chromium   # só na primeira vez
+pnpm test:e2e
+pnpm exec playwright show-report         # relatório da última execução
+```
+
 Variáveis de ambiente (todas opcionais):
 
 | Variável               | Para que serve                                                                                                                                              |
@@ -37,6 +45,7 @@ Variáveis de ambiente (todas opcionais):
 | `pnpm typecheck`                | Gera os tipos de rota do Next e roda `tsc --noEmit` |
 | `pnpm test` / `pnpm test:watch` | Vitest + Testing Library + axe                      |
 | `pnpm test:coverage`            | Testes com cobertura (v8)                           |
+| `pnpm test:e2e`                 | Playwright + axe, desktop e celular                 |
 
 ## Stack
 
@@ -44,14 +53,38 @@ Variáveis de ambiente (todas opcionais):
 - **shadcn/ui** (tema neutral) + **Tailwind CSS** + ícones `lucide-react`
 - **Zod** na fronteira com a API
 - **Zustand** (+ `persist`) para a sacola
-- **Vitest**, **Testing Library**, **vitest-axe** e **MSW** nos testes
-- **GitHub Actions**: format, lint, typecheck e testes em todo PR
+- **Radix** (pelo shadcn) para diálogo e popover
+- **Vitest**, **Testing Library**, **vitest-axe** e **MSW** nos testes de unidade e componente
+- **Playwright** + **@axe-core/playwright** nos testes de ponta a ponta
+- **GitHub Actions**: format, lint, typecheck, testes de unidade e e2e em todo PR
 
 ## Arquitetura
 
-<!-- TODO: preencher ao longo das entregas. -->
+Organização por feature em `src/features/{catalog,product,bag}`, com os testes ao lado do código:
 
-Organização por feature em `src/features/{catalog,product,bag}`, cada uma com `api/`, `model/`, `lib/` e `components/`, testes ao lado do código. `src/app` fica fino (rotas, metadata e boundaries); `src/components/ui` contém só componentes do shadcn e `src/components/layout`, o shell da aplicação.
+| Pasta         | O que mora nela                                                                                            |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| `api/`        | Chamadas à DummyJSON, cacheadas no servidor (`'use cache'`), validadas com Zod e convertidas pelos mappers |
+| `model/`      | Tipos do domínio, schemas, mappers e regras puras (sem React): consulta do catálogo, regras da sacola      |
+| `lib/`        | Funções de apoio da feature (URL canônica, SEO, textos em pt-BR, retrato do catálogo para a sacola)        |
+| `store/`      | Estado do cliente (só na sacola): Zustand com `persist` para os itens e um store em memória para o popover |
+| `hooks/`      | Comportamento compartilhado entre componentes (adicionar à sacola, animação de saída de linha)             |
+| `components/` | UI da feature                                                                                              |
+| `dev/`        | Conjuntos de pior caso e o seletor "Demo data / Worst case", carregados só em desenvolvimento              |
+
+`src/app` fica fino: rotas, metadata e boundaries de erro. `src/components/ui` tem só componentes do shadcn e `src/components/layout`, o shell (header, footer, skip link, foco entre rotas).
+
+**Fluxo de dados.** O servidor busca e cacheia o catálogo e os produtos, valida na fronteira com Zod e entrega HTML pronto (vitrine e PDP). O cliente só guarda o que é dele: a sacola, no `localStorage`. Na `/sacola` os dois se encontram: o servidor manda um retrato mínimo de preço e estoque, tirado do catálogo cacheado, e o cliente reconcilia a sacola salva com ele.
+
+**Onde fica cada regra.** Filtrar, buscar, ordenar e paginar: `features/catalog/lib/query-catalog.ts`. URL canônica e redirects da PDP: `features/product/lib/`. Adicionar, alterar quantidade, remover, somar em centavos, reconciliar e migrar a sacola: `features/bag/model/bag.ts` e `features/bag/store/bag-store.ts`. Todas são funções puras ou stores testados sem a UI.
+
+### Estratégia de renderização por página
+
+| Página  | Estratégia                                                                                  | Por quê                                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vitrine | Dinâmica dentro de `<Suspense>` (lê `searchParams`), com o catálogo vindo do cache de dados | Filtros, busca e página vivem na URL. O cache (revalidado a cada hora) evita chamar a API a cada visita, e o skeleton faz parte do shell estático. |
+| PDP     | SSG dos 49 produtos (`generateStaticParams`) + revalidação a cada hora                      | HTML pronto para LCP e SEO; preço e estoque se atualizam sem novo deploy.                                                                          |
+| Sacola  | Shell estático + lista no cliente; retrato do catálogo e Novidades vindos do cache          | A sacola só existe no navegador, então o servidor não tem o que renderizar na lista. `noindex`, porque não há nada para buscadores.                |
 
 ## Decisões e trade-offs
 
@@ -112,9 +145,9 @@ Colocar TanStack Query significaria duplicar o cache (prefetch no servidor + `Hy
 
 ### Header e footer
 
-- **Header "Marca"**: o nome ACME centralizado é o logo, a sacola fica à direita e a busca abre sob demanda num painel que flutua sob o header, sem empurrar a página. As categorias ficam numa linha de links logo abaixo, com "Novidades" primeiro. É a única navegação por categoria: a vitrine não repete abas.
+- **Header**: o nome ACME centralizado é o logo, a sacola fica à direita e a busca abre sob demanda num painel que flutua sob o header, sem empurrar a página. As categorias ficam numa linha de links logo abaixo, com "Novidades" primeiro. É a única navegação por categoria: a vitrine não repete abas.
 - **Busca com `<details>` nativo**: abre e funciona antes da hidratação e sem JavaScript. Com JS, o campo recebe foco, Esc fecha e devolve o foco ao botão, clicar fora fecha e a navegação também fecha. O envio usa `next/form` (navegação no cliente, com fallback de formulário GET).
-- **Footer "Assinatura"**: fundo invertido, todas as categorias, "Voltar ao topo" (que também leva o foco ao conteúdo) e o nome Acme gigante, que sobe ao entrar na tela. Sem JS ou com `prefers-reduced-motion`, ele fica estático.
+- **Footer**: fundo invertido, todas as categorias, "Voltar ao topo" (que também leva o foco ao conteúdo) e o nome Acme gigante, que sobe ao entrar na tela. Sem JS ou com `prefers-reduced-motion`, ele fica estático.
 - **Categorias resilientes**: header e footer leem as categorias cacheadas da API. Se a API falhar, usam a allowlist local com os mesmos nomes, porque o shell aparece em todas as páginas e não pode cair junto.
 - **Direção visual escolhida em protótipos**: três variantes de vitrine, header, footer, página de produto e sacola foram comparadas lado a lado antes de implementar. Os protótipos não entram no repositório.
 
@@ -122,14 +155,21 @@ Colocar TanStack Query significaria duplicar o cache (prefetch no servidor + `Hy
 
 Meta: WCAG 2.2 nível AA, resolvida no HTML e nos componentes.
 
-<!-- TODO: detalhar o que foi feito e como foi validado. -->
+**O que foi feito**
 
-- Skip link, landmarks, um `h1` por página e foco gerenciado na navegação (o foco vai para o `h1` ao trocar de rota ou de filtro; alvos de foco programático, com `tabindex="-1"`, não mostram anel porque não são controles)
-- Tudo operável por teclado, foco sempre visível
-- Anúncios de mudanças com `aria-live`
-- Respeito a `prefers-reduced-motion` e zoom de 200%
-- `eslint-plugin-jsx-a11y` no lint e axe em todos os testes de componente
-- Validação manual com leitor de tela
+- Skip link, landmarks, um `h1` por página e foco gerenciado na navegação: o foco vai para o `h1` ao trocar de rota ou de filtro. Alvos de foco programático, com `tabindex="-1"`, não mostram anel porque não são controles.
+- Tudo operável por teclado, com foco sempre visível e alvos de toque de pelo menos 44px.
+- Mudanças anunciadas com `aria-live`: produtos carregados no "Ver mais", foto atual da galeria, item adicionado (com contagem e subtotal da sacola), quantidade alterada, item removido e reconciliação da sacola.
+- Foco previsível nos pontos críticos: o popover ao adicionar não rouba o foco; depois de remover um item, o foco vai para o próximo; diálogos de confirmação abrem em "Cancelar".
+- Respeito a `prefers-reduced-motion` em toda animação, e layout sem rolagem horizontal de 320px até zoom de 200%.
+
+**Como foi validado**
+
+- `eslint-plugin-jsx-a11y` em modo estrito no lint.
+- axe em todos os testes de componente (Vitest + vitest-axe). No jsdom, contraste e tamanho de alvo ficam desligados, porque dependem de layout.
+- axe no navegador real (Playwright + `@axe-core/playwright`), com as regras de WCAG 2.1 AA, na vitrine, na PDP e na sacola cheia e vazia, com e sem o popover aberto, em desktop e celular. Foi assim que apareceu o trilho de fotos da PDP sem foco pelo teclado (`scrollable-region-focusable`), corrigido.
+- Fluxo inteiro só com teclado (Tab, Enter, Espaço, Esc) num teste de ponta a ponta.
+- Conferência manual com VoiceOver do que a automação não cobre: anúncio do popover ao adicionar, anúncio de quantidade e remoção, diálogo de confirmação, aviso de reconciliação e resumo da sacola.
 
 ### Por que não usei um overlay de acessibilidade
 
@@ -139,6 +179,18 @@ Overlays (widgets que prometem "tornar o site acessível" com um script) não fo
 - **Podem conflitar com tecnologias assistivas reais**, como leitores de tela e ampliadores que a pessoa já usa e configurou.
 - **Não dão garantia jurídica** de conformidade.
 - **Custam performance**: script de terceiro, carregado em toda página, competindo com o conteúdo.
+
+## Testes
+
+| Camada        | Ferramentas                                 | O que cobre                                                                                                                                                                    |
+| ------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unidade       | Vitest                                      | Regras puras sem React: consulta do catálogo, URL canônica, mappers e schemas da API, regras da sacola (limites, centavos, reconciliação), migração e persistência da sacola.  |
+| Componente    | Vitest + Testing Library + vitest-axe + MSW | Comportamento de cada componente pelo que a pessoa vê e faz (papéis e nomes acessíveis), foco, anúncios e axe. MSW simula a API nos testes da camada de dados.                 |
+| Ponta a ponta | Playwright + @axe-core/playwright           | Fluxos reais no build de produção, em Chromium desktop e celular (375px): adicionar pela vitrine e pela PDP, popover, sacola (quantidade, remover, recarregar), teclado e axe. |
+
+Como rodar: `pnpm test` (unidade e componente), `pnpm test:coverage` (com cobertura) e `pnpm test:e2e` (ponta a ponta). Os conjuntos de pior caso de dados das telas também rodam como testes de regressão.
+
+**Trade-off do e2e**: ele usa a DummyJSON real, porque a busca acontece no servidor e o Playwright só intercepta o navegador. O produto 83 e o catálogo de moda são estáveis, e no CI cada teste tem uma nova tentativa para cobrir instabilidade de rede.
 
 ## Com mais tempo / próximos passos
 
@@ -181,4 +233,11 @@ Assistentes e agentes de compra leem a loja de um jeito diferente de um buscador
 
 ## Uso de IA
 
-<!-- TODO: descrever como a IA foi usada no desenvolvimento. -->
+O desenvolvimento foi feito com o Claude Code como par de programação, com as decisões e a revisão feitas por pessoa.
+
+- **Planejamento**: cada etapa (vitrine, PDP, sacola) começou por um plano escrito, revisado e ajustado antes de qualquer código, com as decisões de produto e os trade-offs registrados.
+- **Direção visual por protótipos**: para cada tela ou peça do shell, a IA montou três variantes funcionando lado a lado, com dados reais, e a escolha foi feita olhando as opções no navegador. As regras de gosto que surgiram dessas escolhas estão no [`DESIGN.md`](DESIGN.md).
+- **Passadas de acabamento**: depois de escolhida a variante, passadas guiadas de movimento (o que anima, curvas e durações, movimento reduzido), de pior caso de dados (nomes enormes, preços extremos, listas vazias e longas, fotos quebradas), de revisão de animação e de registro de gosto. Cada uma aplicou as próprias correções antes da próxima.
+- **Testes primeiro**: regras de domínio e componentes foram escritos em ciclos de teste que falha → código → refatoração, com axe em todos os testes de componente.
+- **Trabalho em paralelo**: partes independentes (por exemplo, a página da sacola e a base dos testes de ponta a ponta) rodaram em agentes separados, cada um na sua branch, e voltaram para revisão antes de virar PR.
+- **O que ficou com a pessoa**: escolha das variantes, aprovação dos planos, decisões de trade-off (por exemplo, manter o trilho de fotos da PDP no Tab para corrigir o que o axe apontou), revisão de cada PR e as regras do projeto em [`AGENTS.md`](AGENTS.md) (idioma, commits sem coautoria de IA, código sem nomes de variante).
