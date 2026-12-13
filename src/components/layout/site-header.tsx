@@ -8,7 +8,7 @@ import { Logo } from "./logo";
 import { getNavigationCategories } from "./navigation-categories";
 import { SearchDisclosure, SearchDisclosureFromUrl } from "./search-disclosure";
 
-/** Brand header: search toggle, centered wordmark, bag, and the categories row. */
+/** Header: search toggle on the left, centered wordmark, bag on the right, and the categories row below. */
 export function SiteHeaderView({ categories }: { categories: Category[] }) {
   return (
     <header className="sticky top-0 z-40 border-b bg-background">

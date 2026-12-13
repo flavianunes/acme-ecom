@@ -1,7 +1,8 @@
+import { formatCount } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import type { Category, CatalogPage, CatalogQuery } from "../model/product";
-import { describeCatalog, formatCount, productCountLabel } from "../lib/catalog-heading";
+import { describeCatalog, productCountLabel } from "../lib/catalog-heading";
 import { visibleCount } from "../lib/query-catalog";
 import { catalogHref, updateCatalogParams } from "../lib/search-params";
 import { CatalogEmpty } from "./catalog-empty";
@@ -27,7 +28,7 @@ function resultsLabel({ items, total }: CatalogPage) {
 
 export function StorefrontView({ query, page, categories, search }: StorefrontViewProps) {
   const heading = describeCatalog(query, categories);
-  const isNovidades = !query.q && !query.category;
+  const isNewArrivals = !query.q && !query.category;
   const listKey = [query.category, query.sort, query.q].join("|");
   // A long search term (up to 100 characters, often a pasted URL) would fill
   // the screen at display size; it steps down instead.
@@ -50,7 +51,7 @@ export function StorefrontView({ query, page, categories, search }: StorefrontVi
               {heading.title}
             </h1>
             <p className="text-sm text-muted-foreground">
-              {isNovidades
+              {isNewArrivals
                 ? "O que acabou de chegar, do mais recente para o mais antigo."
                 : productCountLabel(page.total)}
             </p>

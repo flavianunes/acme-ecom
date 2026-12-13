@@ -7,6 +7,8 @@ Regras de gosto registradas a partir de correções e escolhas feitas durante o 
 - **Títulos de página são editoriais: `h1` em `font-extrabold tracking-tight`, `text-4xl md:text-6xl`, com sobretítulo em caixa alta (`text-sm font-medium tracking-widest uppercase text-muted-foreground`).** Textos longos vindos de dados (ex.: termo buscado) descem para `text-2xl md:text-4xl` em vez de ocupar a tela.
   Por quê (inferido): nas três escolhas de direção (vitrine, header e footer), a preferida foi sempre a variante editorial e de marca, não a densa de marketplace nem a minimalista.
   <!-- 2026-12-10: escolheu "Editorial" (vitrine), "Marca" (header) e "Assinatura" (footer) nos protótipos -->
+  Exceção: na PDP, o `h1` fica na coluna de compra, ao lado da galeria, e usa um degrau abaixo: `text-3xl md:text-5xl` (nomes longos, `text-2xl md:text-4xl`). Com `md:text-6xl`, um nome médio ("Blue & Black Check Shirt") quebra em duas linhas e empurra o botão "Adicionar à sacola" para baixo. As páginas de estado (erro e "não encontrado") usam um título simples, `text-2xl font-bold`, sem sobretítulo.
+  <!-- 2026-12-13: decidido vendo a PDP em 1280px nos dois tamanhos (passo 4 do plano de entrega) -->
 
 ## Surfaces
 

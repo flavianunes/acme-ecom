@@ -68,9 +68,10 @@ describe("ProductView", () => {
       "classic",
     ];
 
-    const positions = order.map((part) =>
-      text.indexOf(part, text.indexOf("Fashion Trends")),
-    );
+    const start = text.indexOf("Fashion Trends");
+    const positions = order.map((part) => text.indexOf(part, start));
+    expect(start).toBeGreaterThanOrEqual(0);
+    for (const position of positions) expect(position).toBeGreaterThanOrEqual(0);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
   });
 

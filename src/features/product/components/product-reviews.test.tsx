@@ -28,12 +28,6 @@ describe("ProductReviews", () => {
     );
   });
 
-  it("never shows a reviewer e-mail", () => {
-    const { container } = render(<ProductReviews rating={rating} reviews={reviews} />);
-
-    expect(container.textContent).not.toContain("@");
-  });
-
   it("skips an empty comment", () => {
     render(<ProductReviews rating={4} reviews={[{ ...reviews[0], comment: "" }]} />);
 

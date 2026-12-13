@@ -7,7 +7,7 @@ import { BackToTop } from "./back-to-top";
 import { FooterWordmark } from "./footer-wordmark";
 import { getNavigationCategories } from "./navigation-categories";
 
-/** Signature footer: inverted, with every category and an oversized wordmark. */
+/** Footer on the inverted brand surface: tagline, back to top, every category and an oversized wordmark. */
 export function SiteFooterView({ categories }: { categories: Category[] }) {
   return (
     <footer className="mt-16 overflow-hidden bg-primary text-primary-foreground">
