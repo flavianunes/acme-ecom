@@ -1,11 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import {
-  type APIRequestContext,
-  expect,
-  type Locator,
-  type Page,
-  test,
-} from "@playwright/test";
+import { type APIRequestContext, expect, type Page, test } from "@playwright/test";
+
+import { bagLink, openWithEmptyBag, pressUntilFocused } from "./support";
 
 /**
  * Bag flows on the production build. Each test gets a fresh browser context,
@@ -121,26 +117,6 @@ function itemsLabel(count: number) {
   return `${count} ${count === 1 ? "item" : "itens"}`;
 }
 
-/**
- * The header's bag link; its accessible name carries the count. The popover
- * (and its "Ver sacola" link) also lives in this navigation, right after it.
- */
-function bagLink(page: Page) {
-  return page
-    .getByRole("navigation", { name: "Atalhos da loja" })
-    .getByRole("link", { name: /^Sacola/ });
-}
-
-/**
- * Opens a page and waits for the bag to hydrate: the header link only gets a
- * count ("Sacola, vazia") once the client has read localStorage, so clicks
- * after this point reach hydrated buttons.
- */
-async function openWithEmptyBag(page: Page, path: string) {
-  await page.goto(path);
-  await expect(bagLink(page)).toHaveAccessibleName("Sacola, vazia");
-}
-
 /** The "added to bag" popover (Radix popover, role dialog) by its title. */
 function popover(page: Page, title = ADDED_TITLE) {
   return page.getByRole("dialog", { name: title });
@@ -179,24 +155,6 @@ async function openBag(page: Page, count: number) {
   await page.goto("/sacola");
   await expect(bagHeading(page, count)).toBeVisible();
   await expect(bagList(page)).toBeVisible();
-}
-
-function isFocused(target: Locator) {
-  return target.evaluate((element) => element === document.activeElement);
-}
-
-/** Presses `key` until `target` has focus, so the test only uses the keyboard. */
-async function pressUntilFocused(
-  page: Page,
-  key: "Tab" | "Shift+Tab",
-  target: Locator,
-  maxPresses = 100,
-) {
-  for (let presses = 0; presses < maxPresses; presses++) {
-    await page.keyboard.press(key);
-    if (await isFocused(target)) return;
-  }
-  throw new Error(`Target not reached after ${maxPresses} ${key} presses`);
 }
 
 /** The feedback shown when the bag already holds every unit in stock. */
