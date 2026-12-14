@@ -6,8 +6,6 @@ Demo em produção: [acme-ecom-ashen.vercel.app](https://acme-ecom-ashen.vercel.
 
 ## Sumário
 
-> As decisões técnicas e os trade-offs estão distribuídos dentro de cada seção.
-
 - [Como rodar](#como-rodar)
 - [Arquitetura e renderização](#arquitetura-e-renderização)
 - [Integração com API e estado](#integração-com-api-e-estado)
@@ -115,12 +113,12 @@ Lighthouse 12.8.2 em produção ([acme-ecom-ashen.vercel.app](https://acme-ecom-
 
 **O que mudou com a medição:** a primeira rodada deu LCP de 2,7 s no celular na vitrine e na PDP. A foto do LCP passou a ser pedida com prioridade alta (`fetchPriority="high"`) e no tamanho exibido (`sizes` medido), e a PDP saiu do `<Suspense>` que escondia o produto até o JavaScript revelá-lo. Na PDP no celular, o LCP caiu para 2,3 s.
 
-**O que ficou fora do ideal, e por quê:**
+**O que ficou fora do ideal, e o que eu acredito que pode ser o motivo:**
 
-- **LCP da vitrine no celular (2,8 s):** a grade depende da URL (`?categoria=`, `?q=`, `?ordem=`), então chega por streaming depois da casca estática, e a foto de destaque só é descoberta quando ela chega. É a simulação do Lighthouse (4G lento e CPU 4x mais lenta); nas mesmas condições de CPU, a foto foi pintada em cerca de 0,7 s. Melhorar além disso pediria filtros em rotas próprias (pré-renderizáveis) em vez de query params.
-- **SEO 91 na vitrine:** pelo mesmo motivo, o Next.js envia título e descrição no `<body>` por streaming, e o Lighthouse procura a descrição só no `<head>`. Robôs que não executam JS recebem tudo no `<head>` (validado com o user agent do `facebookexternalhit`). Desligar o streaming atrasaria o TTFB só para agradar a auditoria.
-- **SEO 60 na sacola:** `noindex` intencional; uma sacola pessoal não deve ser indexada.
-- **CLS 0,012 na sacola (desktop):** o footer desloca levemente quando a lista substitui o skeleton, pois a altura depende da quantidade de itens salvos no navegador. Fica bem abaixo do limite de 0,1.
+- **LCP da vitrine no celular (2,8 s):** a grade depende da URL (`?categoria=`, `?q=`, `?ordem=`), então chega por streaming depois da casca estática, e a foto de destaque só é descoberta quando ela chega. É a simulação do Lighthouse (4G lento e CPU 4x mais lenta); nas mesmas condições de CPU, a foto foi pintada em cerca de 0,7 s. Acredito que para melhorar teria que colocar os filtros em rotas próprias (pré-renderizáveis) em vez de query params.
+- **SEO 91 na vitrine:** pelo mesmo motivo, o Next.js envia título e descrição no `<body>` por streaming, e o Lighthouse procura a descrição só no `<head>`. Robôs que não executam JS recebem tudo no `<head>` (validado com o user agent do `facebookexternalhit`). Desligar o streaming atrasaria o TTFB.
+- **SEO 60 na sacola:** `noindex` intencional; acredito que uma sacola pessoal não deve ser indexada.
+- **CLS 0,012 na sacola (desktop):** o footer desloca levemente quando a lista substitui o skeleton, pois a altura depende da quantidade de itens salvos no navegador.
 
 ---
 
@@ -144,7 +142,7 @@ Quebrei o projeto em três entregas (Vitrine, PDP e Sacola) seguindo o mesmo cic
 
 1. **Planejamento:** estruturei cada etapa com o Claude Code definindo previamente decisões técnicas, de experiência e de design (registradas em [`DESIGN.md`](DESIGN.md) e [`AGENTS.md`](AGENTS.md)).
 2. **Execução em paralelo:** o Claude Code executou o plano em paralelo usando subagentes em branches separadas.
-3. **Revisão e QA:** revisei o código e fiz QA manual (fluxos, responsividade, teclado e VoiceOver), especificando erros e ajustes para a IA corrigir antes do merge.
+3. **Revisão e QA:** revisei o código, a interface e a experiência, e fiz QA manual, especificando erros e ajustes para a IA corrigir.
 
 ---
 
@@ -155,4 +153,4 @@ Quebrei o projeto em três entregas (Vitrine, PDP e Sacola) seguindo o mesmo cic
 - **Monitoramento e analytics:** GA4 via `track()` tipado com Consent Mode v2 (LGPD), Web Vitals reais (`useReportWebVitals`), Sentry separando erros de contrato da API e checks sintéticos em produção.
 - **SEO para agentes de IA:** `Organization` e `WebSite` (`SearchAction`) no JSON-LD, `llms.txt`, política de crawlers de IA no `robots.txt` e feed de produtos.
 - **Testes A/B:** variantes no servidor via feature flags (na chave do cache, sem flicker/CLS) com guardrails de LCP e taxa de erro.
-- **Acessibilidade complementar:** avaliar VLibras sob demanda e controles de conforto visual respeitando o sistema.
+- **Acessibilidade complementar:** avaliar se faz sentido adicionar VLibras e/ou controles de conforto visual.
