@@ -161,10 +161,12 @@ export function ProductGallery({ title, images }: { title: string; images: strin
       {count > 1 ? (
         <>
           {/* Four thumbnails fill the row; with more, the row scrolls and the
-              half-visible fifth one shows there is more. */}
+              half-visible fifth one shows there is more. `p-1.5` is room for
+              the 5px focus ring, which the scroll container would clip;
+              `scroll-px-1.5` keeps snapping from scrolling that room away. */}
           <div
             ref={stripRef}
-            className="relative -m-1 flex snap-x [scrollbar-width:none] gap-3 overflow-x-auto p-1 [&::-webkit-scrollbar]:hidden"
+            className="relative -m-1.5 flex snap-x scroll-px-1.5 [scrollbar-width:none] gap-3 overflow-x-auto p-1.5 [&::-webkit-scrollbar]:hidden"
           >
             {images.map((src, index) => (
               <button

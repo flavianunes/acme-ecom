@@ -51,22 +51,11 @@ const serverStorage: StateStorage = {
 };
 
 /**
- * Version 1 lines had no original price nor status. They come back as
- * available with `originalPrice: null`; the next reconciliation with the
- * catalog fills the price in. Unknown versions start empty.
+ * `persist` calls this only when the stored version differs from
+ * BAG_STORAGE_VERSION. No other format is supported, so that bag starts
+ * empty instead of failing to load.
  */
-function migrateBag(persisted: unknown, version: number) {
-  const items = (persisted as { items?: unknown } | undefined)?.items;
-  if (version === BAG_STORAGE_VERSION) return { items };
-  if (version === 1 && Array.isArray(items)) {
-    return {
-      items: items.map((item: unknown) =>
-        typeof item === "object" && item !== null
-          ? { originalPrice: null, status: "available", ...item }
-          : item,
-      ),
-    };
-  }
+function migrateBag(): { items: BagItem[] } {
   return { items: [] };
 }
 

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BagItem, BagProduct } from "../model/bag";
 import {
@@ -134,30 +134,6 @@ describe("useBagStore", () => {
     expect(selectBagCount(useBagStore.getState())).toBe(2);
   });
 
-  it("migrates a version 1 bag without losing its lines", async () => {
-    const { originalPrice: _, ...v1Shirt } = shirt;
-    const { originalPrice: __, ...v1Dress } = dress;
-    window.localStorage.setItem(
-      BAG_STORAGE_KEY,
-      JSON.stringify({
-        state: {
-          items: [
-            { ...v1Shirt, quantity: 2 },
-            { ...v1Dress, quantity: 1 },
-          ],
-        },
-        version: 1,
-      }),
-    );
-
-    await useBagStore.persist.rehydrate();
-
-    expect(useBagStore.getState().items).toEqual([
-      { ...shirt, originalPrice: null, quantity: 2, status: "available" },
-      { ...dress, quantity: 1, status: "available" },
-    ]);
-  });
-
   it("drops invalid persisted lines", async () => {
     window.localStorage.setItem(
       BAG_STORAGE_KEY,
@@ -172,14 +148,23 @@ describe("useBagStore", () => {
     expect(useBagStore.getState().items).toEqual([line(shirt)]);
   });
 
-  it("starts empty when the stored version is unknown or the JSON is broken", async () => {
-    window.localStorage.setItem(
-      BAG_STORAGE_KEY,
-      JSON.stringify({ state: { items: [line(shirt)] }, version: 99 }),
-    );
-    await useBagStore.persist.rehydrate();
-    expect(useBagStore.getState().items).toEqual([]);
+  it.each([1, 99])(
+    "starts empty without logging an error when the stored version is %i",
+    async (version) => {
+      const error = vi.spyOn(console, "error");
+      window.localStorage.setItem(
+        BAG_STORAGE_KEY,
+        JSON.stringify({ state: { items: [line(shirt)] }, version }),
+      );
 
+      await useBagStore.persist.rehydrate();
+
+      expect(useBagStore.getState().items).toEqual([]);
+      expect(error).not.toHaveBeenCalled();
+    },
+  );
+
+  it("starts empty when the stored JSON is broken", async () => {
     window.localStorage.setItem(BAG_STORAGE_KEY, "{not json");
     await useBagStore.persist.rehydrate().catch(() => {});
     expect(useBagStore.getState().items).toEqual([]);
