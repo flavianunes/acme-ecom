@@ -1,7 +1,12 @@
 import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { BAG_STORAGE_KEY, selectBagCount, useBagStore } from "../store/bag-store";
+import {
+  BAG_STORAGE_KEY,
+  BAG_STORAGE_VERSION,
+  selectBagCount,
+  useBagStore,
+} from "../store/bag-store";
 import { BagSync } from "./bag-sync";
 
 const item = {
@@ -34,7 +39,10 @@ describe("BagSync", () => {
 
     window.localStorage.setItem(
       BAG_STORAGE_KEY,
-      JSON.stringify({ state: { items: [{ ...item, quantity: 3 }] }, version: 2 }),
+      JSON.stringify({
+        state: { items: [{ ...item, quantity: 3 }] },
+        version: BAG_STORAGE_VERSION,
+      }),
     );
     await storageEvent(BAG_STORAGE_KEY);
 

@@ -25,7 +25,7 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** Mirrors BAG_STORAGE_KEY / BAG_STORAGE_VERSION in features/bag/store/bag-store.ts. */
 const BAG_STORAGE_KEY = "acme-bag";
-const BAG_STORAGE_VERSION = 2;
+const BAG_STORAGE_VERSION = 1;
 
 const ADDED_TITLE = "Adicionado à sacola";
 const STOCK_LIMIT_TITLE = "Você já tem todas as unidades disponíveis";

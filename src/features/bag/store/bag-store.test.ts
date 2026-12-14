@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BagItem, BagProduct } from "../model/bag";
 import {
   BAG_STORAGE_KEY,
+  BAG_STORAGE_VERSION,
   selectBagCount,
   selectQuantityOf,
   selectSavingsCents,
@@ -120,13 +121,19 @@ describe("useBagStore", () => {
     useBagStore.setState({ changes: [{ type: "sold-out", productId: 1, title: "X" }] });
     useBagStore.getState().add(shirt);
 
-    expect(stored()).toEqual({ state: { items: [line(shirt)] }, version: 2 });
+    expect(stored()).toEqual({
+      state: { items: [line(shirt)] },
+      version: BAG_STORAGE_VERSION,
+    });
   });
 
   it("restores the bag from localStorage", async () => {
     window.localStorage.setItem(
       BAG_STORAGE_KEY,
-      JSON.stringify({ state: { items: [line(shirt, 2)] }, version: 2 }),
+      JSON.stringify({
+        state: { items: [line(shirt, 2)] },
+        version: BAG_STORAGE_VERSION,
+      }),
     );
 
     await useBagStore.persist.rehydrate();
@@ -139,7 +146,7 @@ describe("useBagStore", () => {
       BAG_STORAGE_KEY,
       JSON.stringify({
         state: { items: [line(shirt), { productId: "hacked", quantity: 99 }] },
-        version: 2,
+        version: BAG_STORAGE_VERSION,
       }),
     );
 
@@ -148,7 +155,7 @@ describe("useBagStore", () => {
     expect(useBagStore.getState().items).toEqual([line(shirt)]);
   });
 
-  it.each([1, 99])(
+  it.each([0, 99])(
     "starts empty without logging an error when the stored version is %i",
     async (version) => {
       const error = vi.spyOn(console, "error");

@@ -28,7 +28,7 @@ Antes de criar ou alterar UI, leia o [`DESIGN.md`](DESIGN.md).
   | Comentários e JSDoc                                                                         | inglês                                 | `// Lookup is by id; slug and sku only keep the URL readable.` |
   | Nomes de testes (`describe`, `it`, `test`)                                                  | inglês                                 | `it("adds one unit when the product is in stock")`             |
   | Erros e logs para devs (`throw new Error`, `console.*`, mensagem de `ApiError`)             | inglês                                 | `new ApiError("Product 83 failed the schema", "contract")`     |
-  | Texto que o cliente vê ou que o leitor de tela lê                                           | pt-BR                                  | rótulos, `aria-label`, `alt`, toasts, erros para o cliente     |
+  | Texto que o cliente vê ou que o leitor de tela lê                                           | pt-BR                                  | rótulos, `aria-label`, `alt`, avisos, erros para o cliente     |
   | Metadata de página (`title`, `description`) e textos fixos do JSON-LD                       | pt-BR                                  | `"Avaliação 3,6 de 5"`, `"Página não encontrada"`              |
   | Rotas e parâmetros de URL                                                                   | pt-BR, sem acento                      | `/produto/...`, `/sacola`, `?categoria=`, `?pagina=`           |
   | Dados da API (nome e descrição de produto, categoria, reviews, marca)                       | como vêm (inglês), sem tradução        | `"Blue & Black Check Shirt"`                                   |

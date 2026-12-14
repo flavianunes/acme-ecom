@@ -21,7 +21,7 @@ import {
 import { createSafeStorage } from "./safe-storage";
 
 export const BAG_STORAGE_KEY = "acme-bag";
-export const BAG_STORAGE_VERSION = 2;
+export const BAG_STORAGE_VERSION = 1;
 
 type BagState = {
   items: BagItem[];

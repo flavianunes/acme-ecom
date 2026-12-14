@@ -30,6 +30,6 @@ Regras de gosto registradas a partir de correções e escolhas feitas durante o 
 
 ## Copy
 
-- **Todo texto que aparece na UI é em pt-BR: rótulos, `aria-label`, toasts, mensagens de erro para o cliente e metadata.** Dados da API (nomes de produto e de categoria) aparecem como vêm, em inglês. O idioma do restante dos arquivos está no `AGENTS.md`.
+- **Todo texto que aparece na UI é em pt-BR: rótulos, `aria-label`, avisos, mensagens de erro para o cliente e metadata.** Dados da API (nomes de produto e de categoria) aparecem como vêm, em inglês. O idioma do restante dos arquivos está no `AGENTS.md`.
   Por quê (inferido): a loja fala com clientes brasileiros.
   <!-- 2026-12-10: "eu quero tudo nos arquivos, a nao ser oq aparece na ui, em ingles" -->
