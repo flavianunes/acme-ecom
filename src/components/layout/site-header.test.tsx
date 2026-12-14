@@ -1,5 +1,6 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type * as React from "react";
 import type { ComponentProps } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,12 +9,23 @@ import { axe } from "@/test/axe";
 import { FALLBACK_CATEGORIES } from "./navigation-categories";
 import { SiteHeaderView } from "./site-header";
 
-const navigation = vi.hoisted(() => ({ pathname: "/", search: "" }));
-
-vi.mock("next/navigation", () => ({
-  usePathname: () => navigation.pathname,
-  useSearchParams: () => new URLSearchParams(navigation.search),
+const navigation = vi.hoisted(() => ({
+  pathname: "/",
+  search: "",
+  /** While set, reading the URL suspends, like the streamed render on a real page. */
+  pending: null as Promise<void> | null,
 }));
+
+vi.mock("next/navigation", async () => {
+  const { use } = await vi.importActual<typeof React>("react");
+  return {
+    usePathname: () => navigation.pathname,
+    useSearchParams: () => {
+      if (navigation.pending) use(navigation.pending);
+      return new URLSearchParams(navigation.search);
+    },
+  };
+});
 
 // next/form needs the App Router; a plain GET form keeps the same markup.
 vi.mock("next/form", () => ({
@@ -28,6 +40,7 @@ describe("SiteHeader", () => {
   beforeEach(() => {
     navigation.pathname = "/";
     navigation.search = "";
+    navigation.pending = null;
   });
 
   it("exposes the banner, the wordmark home link and the bag link", () => {
@@ -173,6 +186,46 @@ describe("SiteHeader", () => {
 
       expect(toggle.closest("details")).not.toHaveAttribute("open");
       expect(toggle).toHaveFocus();
+    });
+
+    it("stays open with the typed text when the URL is read after the panel opened", async () => {
+      const user = userEvent.setup();
+      let urlReady!: () => void;
+      navigation.pending = new Promise((resolve) => {
+        urlReady = resolve;
+      });
+      navigation.search = "q=vestido";
+      renderHeader();
+      const toggle = screen.getByText("Buscar", { selector: "span" }).closest("summary")!;
+
+      await user.click(toggle);
+      await user.type(
+        screen.getByRole("searchbox", { name: "Buscar produtos" }),
+        "watch",
+      );
+      navigation.pending = null;
+      await act(async () => urlReady());
+
+      expect(toggle.closest("details")).toHaveAttribute("open");
+      const field = screen.getByRole("searchbox", { name: "Buscar produtos" });
+      expect(field).toHaveValue("watch");
+      expect(field).toHaveFocus();
+    });
+
+    it("closes after a navigation and shows the new search in the field", async () => {
+      const user = userEvent.setup();
+      navigation.search = "q=vestido";
+      const { rerender } = renderHeader();
+      const toggle = screen.getByText("Buscar", { selector: "span" }).closest("summary")!;
+
+      await user.click(toggle);
+      navigation.search = "q=watch";
+      rerender(<SiteHeaderView categories={FALLBACK_CATEGORIES} />);
+
+      expect(toggle.closest("details")).not.toHaveAttribute("open");
+      expect(screen.getByRole("searchbox", { name: "Buscar produtos" })).toHaveValue(
+        "watch",
+      );
     });
 
     it("closes when clicking outside", async () => {

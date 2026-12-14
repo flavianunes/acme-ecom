@@ -3,16 +3,9 @@
 import { SearchIcon, XIcon } from "lucide-react";
 import Form from "next/form";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { type RefObject, Suspense, useEffect, useRef } from "react";
 
 import { SEARCH_PARAM } from "@/features/catalog/lib/constants";
-
-type SearchDisclosureProps = {
-  /** Current `?q=`, to prefill the field. */
-  query?: string;
-  /** Changes on every navigation, so the panel closes after it. */
-  locationKey?: string;
-};
 
 /**
  * Search on demand. A native `<details>` keeps it working before hydration
@@ -23,8 +16,12 @@ type SearchDisclosureProps = {
  * - on submit, even for the same search, which does not change the URL;
  * - after navigating.
  * The panel floats under the header, so nothing below shifts.
+ *
+ * Only the URL sync waits for the URL (see SyncWithUrl): the disclosure itself
+ * is in the static shell, so a panel opened while the page is still streaming
+ * is not swapped out, with what was typed, when the URL arrives.
  */
-export function SearchDisclosure({ query = "", locationKey }: SearchDisclosureProps) {
+export function SearchDisclosure() {
   const detailsRef = useRef<HTMLDetailsElement>(null);
   const summaryRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -95,10 +92,6 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
     };
   }, []);
 
-  useEffect(() => {
-    if (detailsRef.current) detailsRef.current.open = false;
-  }, [locationKey]);
-
   return (
     <details ref={detailsRef} className="group">
       <summary
@@ -134,8 +127,6 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
             id="site-search"
             name={SEARCH_PARAM.query}
             type="search"
-            defaultValue={query}
-            key={query}
             placeholder="O que você procura?"
             autoComplete="off"
             enterKeyHint="search"
@@ -149,18 +140,46 @@ export function SearchDisclosure({ query = "", locationKey }: SearchDisclosurePr
           </button>
         </Form>
       </div>
+
+      {/* useSearchParams needs a Suspense boundary to keep the shell static. */}
+      <Suspense fallback={null}>
+        <SyncWithUrl detailsRef={detailsRef} inputRef={inputRef} />
+      </Suspense>
     </details>
   );
 }
 
-/** Wires the disclosure to the URL (needs a Suspense boundary). */
-export function SearchDisclosureFromUrl() {
+/**
+ * Keeps the field on the current `?q=` and closes the panel after every
+ * navigation. The first read only fills an empty field: the person may
+ * already be typing in a panel opened before the URL was known.
+ */
+function SyncWithUrl({
+  detailsRef,
+  inputRef,
+}: {
+  detailsRef: RefObject<HTMLDetailsElement | null>;
+  inputRef: RefObject<HTMLInputElement | null>;
+}) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  return (
-    <SearchDisclosure
-      query={searchParams.get(SEARCH_PARAM.query) ?? ""}
-      locationKey={`${pathname}?${searchParams.toString()}`}
-    />
-  );
+  const query = searchParams.get(SEARCH_PARAM.query) ?? "";
+  const location = `${pathname}?${searchParams.toString()}`;
+  const previousLocation = useRef<string | null>(null);
+
+  useEffect(() => {
+    const isFirstRead = previousLocation.current === null;
+    if (previousLocation.current === location) return;
+    previousLocation.current = location;
+
+    const input = inputRef.current;
+    if (isFirstRead) {
+      if (input && !input.value) input.value = query;
+      return;
+    }
+    if (detailsRef.current) detailsRef.current.open = false;
+    if (input) input.value = query;
+  }, [location, query, detailsRef, inputRef]);
+
+  return null;
 }
