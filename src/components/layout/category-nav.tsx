@@ -63,9 +63,11 @@ export function CategoryNavLinks({
 
   return (
     <nav aria-label="Categorias" className="mx-auto w-full max-w-7xl">
+      {/* `py-1.5` is room for the 5px focus ring, which the scroll container
+          would clip; `-my-1.5` keeps the header height. */}
       <div
         ref={rowRef}
-        className="relative flex [scrollbar-width:none] overflow-x-auto px-4 md:justify-center-safe"
+        className="relative -my-1.5 flex [scrollbar-width:none] overflow-x-auto px-4 py-1.5 md:justify-center-safe"
       >
         <ul className="flex shrink-0 gap-6">
           {[NOVIDADES, ...categories].map((category) => {
@@ -93,7 +95,7 @@ export function CategoryNavLinks({
         <span
           ref={indicatorRef}
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 h-0.5 w-px origin-left bg-foreground opacity-0 data-ready:transition-[transform,opacity] data-ready:duration-250 data-ready:ease-in-out motion-reduce:transition-none!"
+          className="pointer-events-none absolute bottom-1.5 left-0 h-0.5 w-px origin-left bg-foreground opacity-0 data-ready:transition-[transform,opacity] data-ready:duration-250 data-ready:ease-in-out motion-reduce:transition-none!"
         />
       </div>
     </nav>
