@@ -41,7 +41,7 @@ A aplicação sobe em <http://localhost:3000>.
 
 > Primeira vez rodando E2E: `pnpm exec playwright install chromium`.
 
-Variáveis opcionais: `NEXT_PUBLIC_SITE_URL` (base do JSON-LD e canonical; padrão: Vercel ou `localhost:3000`) e `DUMMYJSON_BASE_URL` (troca o host da API para testar erros ou apontar para um mock local).
+Variáveis opcionais: `NEXT_PUBLIC_SITE_URL` (base do `metadataBase`, JSON-LD, canonical, `sitemap.xml`, `robots.txt` e Open Graph; padrão: Vercel ou `localhost:3000`) e `DUMMYJSON_BASE_URL` (troca o host da API para testar erros ou apontar para um mock local).
 
 ---
 
@@ -49,7 +49,7 @@ Variáveis opcionais: `NEXT_PUBLIC_SITE_URL` (base do JSON-LD e canonical; padr�
 
 **Stack:** Next.js (App Router + Cache Components), React, TypeScript estrito, Tailwind CSS, shadcn/ui + Radix, Zod e Zustand (`persist`).
 
-Organização por feature em `src/features/{catalog,product,bag}` (`api/`, `model/`, `lib/`, `store/`, `hooks/`, `components/`, `dev/`), com testes ao lado do código. Em `src/app` ficam apenas as rotas, metadata e telas de erro/404; toda a regra de negócio e a UI vivem em `src/features/`. `src/components/layout` concentra o shell e `src/components/ui`, apenas os componentes base do shadcn.
+Organização por feature em `src/features/{catalog,product,bag}` conforme a necessidade (`api/`, `model/`, `lib/`, `components/`, `dev/` e, na sacola, `store/` e `hooks/`), com testes ao lado do código. Em `src/app` ficam apenas as rotas, metadata, arquivos de SEO (`sitemap.ts`, `robots.ts`, `opengraph-image.tsx`) e telas de erro/404; toda a regra de negócio e a UI vivem em `src/features/`. `src/components/layout` concentra o shell e `src/components/ui`, apenas os componentes base do shadcn.
 
 ### Estratégia de renderização por página
 
@@ -82,9 +82,10 @@ Organização por feature em `src/features/{catalog,product,bag}` (`api/`, `mode
 
 ## SEO
 
-- **URL canônica (`/produto/[slug]-[id]-[sku]`):** busca feita só pelo `id`; slug antigo, SKU divergente ou outra caixa redirecionam (`permanentRedirect`) para a URL canônica (`<link rel="canonical">`).
-- **Metadata e JSON-LD:** `title`, `description` (até 160 caracteres) e dados estruturados de `Product` e `BreadcrumbList` com escape de `<`.
-- **Status HTTP na PDP:** como a PDP lê `params` fora de `<Suspense>`, endereços fora do `generateStaticParams` (slug antigo ou ID inexistente) resolvem antes de enviar a resposta, retornando `308` e `404` reais (no primeiro acesso fora da lista, o redirecionamento ou o 404 ocorre no cliente e dali em diante responde `308`/`404`).
+- **URL canônica e status HTTP na PDP (`/produto/[slug]-[id]-[sku]`):** busca feita só pelo `id`; slug antigo, SKU divergente ou outra caixa redirecionam (`permanentRedirect`) para a URL canônica (`<link rel="canonical">`). Com `ensureStatic = "navigation"` e `instant = false` (fora de `<Suspense>`), slugs antigos respondem `308` e IDs inexistentes respondem `404` reais já no primeiro acesso.
+- **Canônico da vitrine e busca:** a URL canônica da vitrine mantém apenas a categoria (`?categoria=`), fazendo ordenação e paginação apontarem para a versão limpa; resultados de busca (`?q=`) recebem `noindex`.
+- **Metadata, Open Graph e JSON-LD:** `title`, `description` (até 160 caracteres na PDP), Open Graph e Twitter/X Card (imagem da marca gerada no build em `app/opengraph-image.tsx`; na PDP, foto do produto e tags `product:price:amount`/`currency`) e JSON-LD de `Product` e `BreadcrumbList` com escape de `<`.
+- **`sitemap.xml` e `robots.txt`:** `sitemap.ts` lista a vitrine, as 10 categorias e as 49 PDPs canônicas com suas fotos; `robots.ts` libera o catálogo, bloqueia `/sacola` e buscas (`?q=`) e aponta para o sitemap.
 - **Sacola:** marcada com `noindex`.
 
 ---
@@ -100,35 +101,41 @@ Meta: **WCAG 2.2 AA**, estruturada diretamente no HTML e nos componentes.
 
 ## Performance
 
-Lighthouse 12.8.2 em produção ([acme-ecom-ashen.vercel.app](https://acme-ecom-ashen.vercel.app/)), em 13/12/2026. Mediana de 3 execuções por página e dispositivo; a sacola foi medida com 2 itens. Método, as 18 execuções e os relatórios JSON completos estão em [`docs/lighthouse/`](docs/lighthouse/).
+Lighthouse 12.8.2 em produção ([acme-ecom-ashen.vercel.app](https://acme-ecom-ashen.vercel.app/)), em 14/12/2026 (commit `d05259c`). Mediana de 3 execuções por página e dispositivo; a sacola foi medida com 2 itens. Método, as 18 execuções e os relatórios JSON completos estão em [`docs/lighthouse/`](docs/lighthouse/).
 
-| Página           | Dispositivo | Desempenho | Acessibilidade | Boas práticas | SEO |  LCP  |  CLS  | TBT  |
-| ---------------- | ----------- | :--------: | :------------: | :-----------: | :-: | :---: | :---: | :--: |
-| Vitrine          | celular     |     96     |      100       |      100      | 91  | 2,8 s |   0   | 0 ms |
-| Vitrine          | desktop     |    100     |      100       |      100      | 91  | 0,5 s |   0   | 0 ms |
-| PDP (83)         | celular     |     98     |      100       |      100      | 100 | 2,3 s |   0   | 0 ms |
-| PDP (83)         | desktop     |    100     |      100       |      100      | 100 | 0,5 s |   0   | 0 ms |
-| Sacola (2 itens) | celular     |    100     |      100       |      100      | 60  | 0,8 s |   0   | 0 ms |
-| Sacola (2 itens) | desktop     |    100     |      100       |      100      | 60  | 0,3 s | 0,012 | 0 ms |
+| Página           | Dispositivo | Desempenho | Acessibilidade | Boas práticas | SEO |  LCP  |  CLS  |  TBT  |
+| ---------------- | ----------- | :--------: | :------------: | :-----------: | :-: | :---: | :---: | :---: |
+| Vitrine          | celular     |     97     |      100       |      100      | 92  | 2,7 s |   0   | 30 ms |
+| Vitrine          | desktop     |    100     |      100       |      100      | 92  | 0,5 s |   0   | 0 ms  |
+| PDP (83)         | celular     |     96     |      100       |      100      | 100 | 2,7 s |   0   | 30 ms |
+| PDP (83)         | desktop     |    100     |      100       |      100      | 100 | 0,5 s |   0   | 0 ms  |
+| Sacola (2 itens) | celular     |    100     |      100       |      100      | 63  | 0,8 s |   0   | 0 ms  |
+| Sacola (2 itens) | desktop     |    100     |      100       |      100      | 63  | 0,2 s | 0,012 | 0 ms  |
 
-**O que mudou com a medição:** a primeira rodada deu LCP de 2,7 s no celular na vitrine e na PDP. A foto do LCP passou a ser pedida com prioridade alta (`fetchPriority="high"`) e no tamanho exibido (`sizes` medido), e a PDP saiu do `<Suspense>` que escondia o produto até o JavaScript revelá-lo. Na PDP no celular, o LCP caiu para 2,3 s.
+| Celular                                                            | Desktop                                                            |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| ![Lighthouse Vitrine celular](docs/lighthouse/vitrine-celular.png) | ![Lighthouse Vitrine desktop](docs/lighthouse/vitrine-desktop.png) |
+| ![Lighthouse PDP celular](docs/lighthouse/pdp-83-celular.png)      | ![Lighthouse PDP desktop](docs/lighthouse/pdp-83-desktop.png)      |
+| ![Lighthouse Sacola celular](docs/lighthouse/sacola-celular.png)   | ![Lighthouse Sacola desktop](docs/lighthouse/sacola-desktop.png)   |
+
+**O que mudou com a medição:** a foto do LCP passou a ser pedida com prioridade alta (`fetchPriority="high"`) e no tamanho exibido (`sizes` medido, reduzindo o peso de 41 KB para 31 KB na vitrine e de 57 KB para 45 KB na PDP), a PDP saiu do `<Suspense>` para vir direto no HTML estático, e a adição de `robots.txt` e canônico elevou o SEO da vitrine (91 para 92) e da sacola (60 para 63).
 
 **O que ficou fora do ideal, e o que eu acredito que pode ser o motivo:**
 
-- **LCP da vitrine no celular (2,8 s):** a grade depende da URL (`?categoria=`, `?q=`, `?ordem=`), então chega por streaming depois da casca estática, e a foto de destaque só é descoberta quando ela chega. É a simulação do Lighthouse (4G lento e CPU 4x mais lenta); nas mesmas condições de CPU, a foto foi pintada em cerca de 0,7 s. Acredito que para melhorar teria que colocar os filtros em rotas próprias (pré-renderizáveis) em vez de query params.
-- **SEO 91 na vitrine:** pelo mesmo motivo, o Next.js envia título e descrição no `<body>` por streaming, e o Lighthouse procura a descrição só no `<head>`. Robôs que não executam JS recebem tudo no `<head>` (validado com o user agent do `facebookexternalhit`). Desligar o streaming atrasaria o TTFB.
-- **SEO 60 na sacola:** `noindex` intencional; acredito que uma sacola pessoal não deve ser indexada.
+- **LCP no celular na vitrine e na PDP (2,7 s):** na vitrine, a grade depende da URL (`?categoria=`, `?q=`, `?ordem=`), então chega por streaming depois da casca estática e a foto de destaque só é descoberta quando ela chega; melhorar isso exigiria mover os filtros para rotas próprias (pré-renderizáveis) em vez de query params. Na PDP, mesmo com a imagem no HTML estático e prioridade alta, a simulação de 4G lento (1,6 Mbps) do Lighthouse pesa no download da foto externa (no desktop, o LCP é 0,5 s).
+- **SEO 92 na vitrine:** por causa do streaming, o Next.js envia a meta description no `<body>`, e o Lighthouse procura a descrição só no `<head>`. Robôs que não executam JS recebem tudo no `<head>` (validado com o user agent do `facebookexternalhit`). Desligar o streaming atrasaria o TTFB.
+- **SEO 63 na sacola:** `noindex` intencional; uma sacola pessoal não deve ser indexada.
 - **CLS 0,012 na sacola (desktop):** o footer desloca levemente quando a lista substitui o skeleton, pois a altura depende da quantidade de itens salvos no navegador.
 
 ---
 
 ## Testes
 
-| Camada         | Ferramentas                                   | Escopo                                                                                                              |
-| -------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Unidade**    | Vitest                                        | Consulta do catálogo, URL canônica, schemas/mappers, regras da sacola, centavos, reconciliação e falha de storage.  |
-| **Componente** | Vitest + Testing Library + `vitest-axe` + MSW | Comportamento por papéis acessíveis, foco, anúncios, pior caso de dados e axe.                                      |
-| **E2E**        | Playwright + `@axe-core/playwright`           | Build de produção em desktop e mobile (`375px`): vitrine, PDP, popover, sacola, teclado completo e axe WCAG 2.2 AA. |
+| Camada         | Ferramentas                                   | Escopo                                                                                                                                                                                       |
+| -------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unidade**    | Vitest                                        | Consulta do catálogo, URL canônica, metadata/sitemap/robots, schemas/mappers, regras da sacola, centavos, reconciliação e falha de storage.                                                  |
+| **Componente** | Vitest + Testing Library + `vitest-axe` + MSW | Comportamento por papéis acessíveis, foco, anúncios, pior caso de dados e axe.                                                                                                               |
+| **E2E**        | Playwright + `@axe-core/playwright`           | Build de produção em desktop e mobile (`375px`): vitrine (filtros, ordenação, "Ver mais", busca), PDP (`308`/`404` no primeiro acesso, galeria), popover, sacola, teclado e axe WCAG 2.2 AA. |
 
 O GitHub Actions executa format, lint, typecheck, testes de unidade com cobertura e E2E em todo PR.
 
