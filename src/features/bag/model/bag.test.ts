@@ -277,9 +277,9 @@ describe("reconcileBag", () => {
   });
 
   it("fills the original price and stock without reporting them", () => {
-    const migrated = line({ ...shirt, originalPrice: null, stock: 1 });
+    const stale = line({ ...shirt, originalPrice: null, stock: 1 });
 
-    expect(reconcileBag([migrated], catalog)).toEqual({
+    expect(reconcileBag([stale], catalog)).toEqual({
       items: [line(shirt)],
       changes: [],
     });
