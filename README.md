@@ -161,4 +161,4 @@ Quebrei o projeto em três entregas (Vitrine, PDP e Sacola) seguindo o mesmo cic
 - **Monitoramento e analytics:** GA4 via `track()` tipado com Consent Mode v2 (LGPD), Web Vitals reais (`useReportWebVitals`), Sentry separando erros de contrato da API e checks sintéticos em produção.
 - **SEO para agentes de IA:** `Organization` e `WebSite` (`SearchAction`) no JSON-LD, `llms.txt`, política de crawlers de IA no `robots.txt` e feed de produtos.
 - **Testes A/B:** variantes no servidor via feature flags (na chave do cache, sem flicker/CLS) com guardrails de LCP e taxa de erro.
-- **Acessibilidade complementar:** avaliar se faz sentido adicionar VLibras e/ou controles de conforto visual.
+- **Acessibilidade complementar:** avaliar se faz sentido adicionar VLibras e/ou controles de conforto visual. Realizar testes com pessoas usuárias que possuem alguma deficiência.
