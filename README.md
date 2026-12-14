@@ -150,9 +150,8 @@ Quebrei o projeto em três entregas (Vitrine, PDP e Sacola) seguindo o mesmo cic
 
 ## Próximos passos
 
-- **Zoom na foto do produto:** ampliar a foto da galeria da PDP, em tela cheia ou no próprio lugar, com a variante escolhida em protótipo. O zoom abre por um botão ("Ampliar foto 2 de 4"), na foto que está ativa, e funciona só com o teclado: Enter abre, `+` e `−` mudam o zoom, as setas movem a foto ou trocam de foto, e Esc fecha devolvendo o foco. O zoom máximo fica no tamanho real da foto (1000×1000 na DummyJSON), para não mostrar imagem borrada. A versão grande só carrega ao abrir, sem pesar no LCP.
-- **"Desfazer" ao remover da sacola:** uma linha discreta no lugar do item removido (ou da sacola esvaziada), com "Desfazer" por alguns segundos, alcançável pelo teclado e anunciada ao leitor de tela. O item volta na mesma posição e com a mesma quantidade, e o foco vai para o nome dele. Com isso, o diálogo de confirmação pode deixar de ser necessário.
-- **Cálculo de frete:** consulta por CEP com prazos e modalidades na PDP e no resumo da sacola, atualizando o total antes do checkout.
+- **Experiência:** zoom na foto da galeria da PDP, em tela cheia ou no próprio lugar e opção do usuário "desfazer" após remover um ou mais itens da sacola, de forma discreta, disponível por alguns segundos, para permitir que o usuário corrija caso se arrependa rápido da ação.
+- **Cálculo de frete:** consulta por CEP com prazos e modalidades na PDP e no resumo da sacola, atualizando o total antes do checkout, fazendo a integração de acordo com o sistema de transporte utilizado.
 - **Design system e branding:** evoluir a base do shadcn para componentes próprios da marca, com tokens dedicados (paleta, tipografia, espaçamento e modo escuro) e documentação visual (ex.: Storybook).
 - **Monitoramento e analytics:** GA4 via `track()` tipado com Consent Mode v2 (LGPD), Web Vitals reais (`useReportWebVitals`), Sentry separando erros de contrato da API e checks sintéticos em produção.
 - **SEO para agentes de IA:** `Organization` e `WebSite` (`SearchAction`) no JSON-LD, `llms.txt`, política de crawlers de IA no `robots.txt` e feed de produtos.
