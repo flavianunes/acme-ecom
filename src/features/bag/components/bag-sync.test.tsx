@@ -23,7 +23,8 @@ const item = {
 
 async function storageEvent(key: string | null) {
   await act(async () => {
-    window.dispatchEvent(new StorageEvent("storage", { key }));
+    const newValue = key === null ? null : window.localStorage.getItem(key);
+    window.dispatchEvent(new StorageEvent("storage", { key, newValue }));
     await Promise.resolve();
   });
 }
@@ -57,6 +58,23 @@ describe("BagSync", () => {
     await storageEvent(null);
 
     expect(useBagStore.getState().items).toEqual([]);
+  });
+
+  it("keeps its bag when a tab on another storage version saves one", async () => {
+    useBagStore.setState({ items: [{ ...item, quantity: 2 }] });
+    render(<BagSync />);
+
+    const foreign = JSON.stringify({
+      state: { items: [] },
+      version: BAG_STORAGE_VERSION + 1,
+    });
+    window.localStorage.setItem(BAG_STORAGE_KEY, foreign);
+    await storageEvent(BAG_STORAGE_KEY);
+
+    // Reloading would discard the foreign bag and write an empty one back,
+    // and the other tab would answer in kind: neither would ever keep an item.
+    expect(selectBagCount(useBagStore.getState())).toBe(2);
+    expect(window.localStorage.getItem(BAG_STORAGE_KEY)).toBe(foreign);
   });
 
   it("ignores changes to other keys", async () => {

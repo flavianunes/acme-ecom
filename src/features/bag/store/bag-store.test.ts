@@ -155,7 +155,7 @@ describe("useBagStore", () => {
     expect(useBagStore.getState().items).toEqual([line(shirt)]);
   });
 
-  it.each([0, 99])(
+  it.each([1, 99])(
     "starts empty without logging an error when the stored version is %i",
     async (version) => {
       const error = vi.spyOn(console, "error");
